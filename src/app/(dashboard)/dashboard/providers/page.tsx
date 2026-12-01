@@ -268,6 +268,7 @@ function ProvidersPageContent() {
   const [modelSearchQuery, setModelSearchQuery] = useState("");
   const liveModelsByProviderId = useSyncedModelsByProvider();
   const [showFreeOnly, setShowFreeOnly] = useState(false);
+  const [showFreeModelsOnly, setShowFreeModelsOnly] = useState(false);
   const [openRouterProviderStats, setOpenRouterProviderStats] = useState<
     OpenRouterProviderStatsEntry[]
   >([]);
@@ -309,6 +310,8 @@ function ProvidersPageContent() {
     setActiveCategory,
     showFreeOnly,
     setShowFreeOnly,
+    showFreeModelsOnly,
+    setShowFreeModelsOnly,
     activeServiceKind,
     setActiveServiceKind,
   });
@@ -594,17 +597,24 @@ function ProvidersPageContent() {
   );
   const isCompactProviderDisplay = effectiveProviderDisplayMode === "compact";
 
+  // Every section runs the same filter chain. One helper keeps the free-tier /
+  // free-model switches from being silently skipped by one section, which is
+  // exactly what a per-call-site argument list invited.
+  const filterProviderEntries = <TProvider,>(entries: ProviderEntry<TProvider>[]) =>
+    filterConfiguredProviderEntries(
+      entries,
+      effectiveShowConfiguredOnly,
+      searchQuery,
+      showFreeOnly,
+      modelSearchQuery,
+      activeServiceKind,
+      liveModelsByProviderId,
+      connections,
+      showFreeModelsOnly
+    );
+
   const oauthProviderEntriesAll = buildStaticProviderEntries("oauth", getProviderStats);
-  const oauthProviderEntries = filterConfiguredProviderEntries(
-    oauthProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const oauthProviderEntries = filterProviderEntries(oauthProviderEntriesAll);
 
   const rawNoAuthEntriesAll = buildStaticProviderEntries("no-auth", getProviderStats);
   // Partition rather than drop: blocked no-auth providers stay surfaced on the page
@@ -614,166 +624,53 @@ function ProvidersPageContent() {
   // aggregate/count/model list that consumes it is unchanged.
   const { visible: noAuthEntriesAll, blocked: blockedNoAuthEntries } =
     partitionNoAuthEntriesByBlocked(rawNoAuthEntriesAll, blockedProviders);
-  const noAuthEntries = filterConfiguredProviderEntries(
-    noAuthEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  // Blocked cards render inline in the same list, so a Free-Tier-only view has
+  // to narrow them too — otherwise paid-only blocked providers would survive
+  // the filter that removed their visible siblings.
+  const visibleBlockedNoAuthEntries = filterProviderEntries(blockedNoAuthEntries);
+  const noAuthEntries = filterProviderEntries(noAuthEntriesAll);
 
   const apiKeyProviderEntriesAll = buildStaticProviderEntries("apikey", getProviderStats);
   const llmProviderEntriesAll = apiKeyProviderEntriesAll.filter(isPrimaryLlmProviderEntry);
-  const llmProviderEntries = filterConfiguredProviderEntries(
-    llmProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const llmProviderEntries = filterProviderEntries(llmProviderEntriesAll);
   const aggregatorProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     AGGREGATOR_PROVIDER_IDS.has(entry.providerId)
   );
-  const aggregatorProviderEntries = filterConfiguredProviderEntries(
-    aggregatorProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const aggregatorProviderEntries = filterProviderEntries(aggregatorProviderEntriesAll);
   const imageProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     IMAGE_ONLY_PROVIDER_IDS.has(entry.providerId)
   );
-  const imageProviderEntries = filterConfiguredProviderEntries(
-    imageProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const imageProviderEntries = filterProviderEntries(imageProviderEntriesAll);
   const enterpriseProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     ENTERPRISE_CLOUD_PROVIDER_IDS.has(entry.providerId)
   );
-  const enterpriseProviderEntries = filterConfiguredProviderEntries(
-    enterpriseProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const enterpriseProviderEntries = filterProviderEntries(enterpriseProviderEntriesAll);
   const videoProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     VIDEO_PROVIDER_IDS.has(entry.providerId)
   );
-  const videoProviderEntries = filterConfiguredProviderEntries(
-    videoProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const videoProviderEntries = filterProviderEntries(videoProviderEntriesAll);
   const embeddingRerankProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     EMBEDDING_RERANK_PROVIDER_IDS.has(entry.providerId)
   );
-  const embeddingRerankProviderEntries = filterConfiguredProviderEntries(
-    embeddingRerankProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const embeddingRerankProviderEntries = filterProviderEntries(embeddingRerankProviderEntriesAll);
 
   const webCookieProviderEntriesAll = buildStaticProviderEntries("web-cookie", getProviderStats);
-  const webCookieProviderEntries = filterConfiguredProviderEntries(
-    webCookieProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const webCookieProviderEntries = filterProviderEntries(webCookieProviderEntriesAll);
 
   const localProviderEntriesAll = buildStaticProviderEntries("local", getProviderStats);
-  const localProviderEntries = filterConfiguredProviderEntries(
-    localProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const localProviderEntries = filterProviderEntries(localProviderEntriesAll);
 
   const searchProviderEntriesAll = buildStaticProviderEntries("search", getProviderStats);
-  const searchProviderEntries = filterConfiguredProviderEntries(
-    searchProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const searchProviderEntries = filterProviderEntries(searchProviderEntriesAll);
 
   const audioProviderEntriesAll = buildStaticProviderEntries("audio", getProviderStats);
-  const audioProviderEntries = filterConfiguredProviderEntries(
-    audioProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const audioProviderEntries = filterProviderEntries(audioProviderEntriesAll);
 
   const cloudAgentProviderEntriesAll = buildStaticProviderEntries("cloud-agent", getProviderStats);
-  const cloudAgentProviderEntries = filterConfiguredProviderEntries(
-    cloudAgentProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const cloudAgentProviderEntries = filterProviderEntries(cloudAgentProviderEntriesAll);
 
   const upstreamProxyEntriesAll = buildStaticProviderEntries("upstream-proxy", getProviderStats);
-  const upstreamProxyEntries = filterConfiguredProviderEntries(
-    upstreamProxyEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const upstreamProxyEntries = filterProviderEntries(upstreamProxyEntriesAll);
 
   const compatibleProviderEntriesAll = [
     ...compatibleProviders.map((provider) => ({
@@ -798,16 +695,7 @@ function ProvidersPageContent() {
       toggleAuthType: "apikey" as const,
     })),
   ];
-  const compatibleProviderEntries = filterConfiguredProviderEntries(
-    compatibleProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const compatibleProviderEntries = filterProviderEntries(compatibleProviderEntriesAll);
 
   const staticProviderEntriesAll = dedupeProviderEntries([
     ...oauthProviderEntriesAll,
@@ -845,7 +733,8 @@ function ProvidersPageContent() {
     modelSearchQuery,
     activeServiceKind,
     liveModelsByProviderId,
-    connections
+    connections,
+    showFreeModelsOnly
   );
 
   // IDE providers: subset of oauth/apikey providers that are editors/IDEs with
@@ -854,16 +743,7 @@ function ProvidersPageContent() {
   const ideProviderEntriesAll = [...oauthProviderEntriesAll, ...apiKeyProviderEntriesAll].filter(
     (e) => IDE_PROVIDER_IDS.has(e.providerId)
   );
-  const ideProviderEntries = filterConfiguredProviderEntries(
-    ideProviderEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const ideProviderEntries = filterProviderEntries(ideProviderEntriesAll);
 
   const oauthOnlyEntriesAll = oauthProviderEntriesAll
     .filter((e) => e.toggleAuthType === "oauth")
@@ -876,16 +756,7 @@ function ProvidersPageContent() {
       return p.serviceKinds?.includes("webFetch") === true;
     }) as DashboardProviderEntry[]
   );
-  const webFetchEntries = filterConfiguredProviderEntries(
-    webFetchEntriesAll,
-    effectiveShowConfiguredOnly,
-    searchQuery,
-    showFreeOnly,
-    modelSearchQuery,
-    activeServiceKind,
-    liveModelsByProviderId,
-    connections
-  );
+  const webFetchEntries = filterProviderEntries(webFetchEntriesAll);
   const visibleWebFetchEntries = resolveVisibleWebFetchEntries(webFetchEntries, activeCategory);
 
   const compactProviderEntries = buildCompactProviderEntriesForPage({
@@ -983,8 +854,16 @@ function ProvidersPageContent() {
           modelSearchQuery={modelSearchQuery}
           onBatchTest={handleBatchTest}
           onCategoryChange={(category, freeOnly) => {
-            setShowFreeOnly(freeOnly);
-            setActiveCategory(freeOnly ? null : category);
+            // Cumulative (AC-6): the Free Tier chip toggles the free-tier
+            // filter on/off without clearing the active category, and a
+            // category chip never turns it off — so "OAuth + Free Tier" is one
+            // click away from either side. The Free section (no category, free
+            // tier on) stays reachable by toggling the category off first.
+            if (freeOnly) {
+              setShowFreeOnly(!showFreeOnly);
+              return;
+            }
+            setActiveCategory(category);
           }}
           onDisplayModeChange={setProviderDisplayMode}
           onNewProvider={() => router.push("/dashboard/providers/new")}
@@ -993,7 +872,9 @@ function ProvidersPageContent() {
           searchQuery={searchQuery}
           setModelSearchQuery={setModelSearchQuery}
           setSearchQuery={setSearchQuery}
+          setShowFreeModelsOnly={setShowFreeModelsOnly}
           showFreeOnly={showFreeOnly}
+          showFreeModelsOnly={showFreeModelsOnly}
           summaryStats={summaryStats}
           t={t}
           tc={tc}
@@ -1422,14 +1303,16 @@ function ProvidersPageContent() {
               </div>
             )}
 
-            {/* No Auth Providers */}
+            {/* No Auth Providers. `showSection` already hides this section in
+                every Free-Tier-only view except the cumulative one (no-auth
+                category + free tier), which must still render its filtered
+                cards. */}
             {showSection("noauth") &&
-              !showFreeOnly &&
-              (noAuthEntriesAll.length > 0 || blockedNoAuthEntries.length > 0) && (
+              (noAuthEntriesAll.length > 0 || visibleBlockedNoAuthEntries.length > 0) && (
                 <NoAuthProvidersSection
                   visibleEntries={noAuthEntries}
                   count={countConfigured(noAuthEntriesAll)}
-                  blockedEntries={blockedNoAuthEntries}
+                  blockedEntries={visibleBlockedNoAuthEntries}
                   blockedProviders={blockedProviders}
                   onBlockedChange={setBlockedProviders}
                   onError={(msg) => notify.error(msg)}

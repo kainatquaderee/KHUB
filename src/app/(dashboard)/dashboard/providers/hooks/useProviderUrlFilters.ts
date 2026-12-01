@@ -20,6 +20,8 @@ interface UseProviderUrlFiltersArgs {
   setActiveCategory: (value: string | null) => void;
   showFreeOnly: boolean;
   setShowFreeOnly: (value: boolean) => void;
+  showFreeModelsOnly: boolean;
+  setShowFreeModelsOnly: (value: boolean) => void;
   activeServiceKind: string | null;
   setActiveServiceKind: (value: string | null) => void;
 }
@@ -48,6 +50,8 @@ export function useProviderUrlFilters({
   setActiveCategory,
   showFreeOnly,
   setShowFreeOnly,
+  showFreeModelsOnly,
+  setShowFreeModelsOnly,
   activeServiceKind,
   setActiveServiceKind,
 }: UseProviderUrlFiltersArgs): { displayModePreferenceReady: boolean } {
@@ -73,6 +77,7 @@ export function useProviderUrlFilters({
     setModelSearchQuery(urlFilters.modelSearchQuery ?? "");
     setActiveCategory(urlFilters.category ?? null);
     setShowFreeOnly(urlFilters.showFreeOnly ?? false);
+    setShowFreeModelsOnly(urlFilters.showFreeModelsOnly ?? false);
     setActiveServiceKind(urlFilters.mediaKind ?? null);
   }
   const displayModePreferenceReady = hydratedFromParams !== null;
@@ -86,6 +91,7 @@ export function useProviderUrlFilters({
       displayMode: providerDisplayMode,
       category: activeCategory,
       showFreeOnly,
+      showFreeModelsOnly,
       mediaKind: activeServiceKind,
     });
   }, [
@@ -96,6 +102,7 @@ export function useProviderUrlFilters({
     providerDisplayMode,
     activeCategory,
     showFreeOnly,
+    showFreeModelsOnly,
     activeServiceKind,
   ]);
 

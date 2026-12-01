@@ -47,7 +47,9 @@ interface ProviderSummaryCardProps {
   searchQuery: string;
   setModelSearchQuery(value: string): void;
   setSearchQuery(value: string): void;
+  setShowFreeModelsOnly(value: boolean): void;
   showFreeOnly: boolean;
+  showFreeModelsOnly: boolean;
   summaryStats: ProviderSummaryStats;
   t: ProviderMessageTranslator;
   tc: ProviderMessageTranslator;
@@ -103,12 +105,21 @@ export default function ProviderSummaryCard({
   searchQuery,
   setModelSearchQuery,
   setSearchQuery,
+  setShowFreeModelsOnly,
   showFreeOnly,
+  showFreeModelsOnly,
   summaryStats,
   t,
   tc,
   testingMode,
 }: ProviderSummaryCardProps) {
+  // The free-model switch narrows an existing model search; without one it
+  // would be a silent no-op, so clearing the search turns it off too (AC-9).
+  const updateModelSearchQuery = (value: string) => {
+    setModelSearchQuery(value);
+    if (!value.trim()) setShowFreeModelsOnly(false);
+  };
+
   const categories = [
     { key: null, label: t("providerSummaryAll"), stat: summaryStats.all },
     { key: "oauth", label: t("oauthLabel"), stat: summaryStats.oauth },
@@ -192,25 +203,48 @@ export default function ProviderSummaryCard({
               />
             )}
           </div>
-          <div className="relative flex-1 min-w-[160px]">
-            <Input
-              value={modelSearchQuery}
-              onChange={(e) => setModelSearchQuery(e.target.value)}
-              placeholder={providerText(t, "searchByModel", "Search by model…")}
-              aria-label={providerText(t, "searchByModelAria", "Search by model")}
-              icon="psychology"
-              inputClassName={modelSearchQuery ? "pr-9" : ""}
-            />
-            {modelSearchQuery && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                icon="close"
-                onClick={() => setModelSearchQuery("")}
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-text-muted"
-                aria-label={tc("clear")}
+          <div className="flex items-center gap-2 flex-1 min-w-[280px]">
+            <div className="relative flex-1 min-w-[160px]">
+              <Input
+                value={modelSearchQuery}
+                onChange={(e) => updateModelSearchQuery(e.target.value)}
+                placeholder={providerText(t, "searchByModel", "Search by model…")}
+                aria-label={providerText(t, "searchByModelAria", "Search by model")}
+                icon="psychology"
+                inputClassName={modelSearchQuery ? "pr-9" : ""}
               />
-            )}
+              {modelSearchQuery && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  icon="close"
+                  onClick={() => updateModelSearchQuery("")}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-text-muted"
+                  aria-label={tc("clear")}
+                />
+              )}
+            </div>
+            <Button
+              size="sm"
+              variant={showFreeModelsOnly ? "secondary" : "ghost"}
+              role="switch"
+              aria-checked={showFreeModelsOnly}
+              disabled={!modelSearchQuery.trim()}
+              icon="savings"
+              onClick={() => setShowFreeModelsOnly(!showFreeModelsOnly)}
+              className="gap-1.5 shrink-0"
+              title={
+                modelSearchQuery.trim()
+                  ? providerText(
+                      t,
+                      "freeModelOnlyHint",
+                      "Only providers offering the searched model for free"
+                    )
+                  : providerText(t, "freeModelOnlyNeedsModel", "Search for a model first")
+              }
+            >
+              {providerText(t, "freeModelOnly", "Free Model")}
+            </Button>
           </div>
           <ProviderDisplayModeControl
             disabledConfigured={disabledConfigured}
@@ -245,12 +279,11 @@ export default function ProviderSummaryCard({
         <div className="border-t border-border pt-3 flex flex-wrap items-center gap-2 [&>button]:grow [&>button]:justify-center sm:[&>button]:grow-0">
           {categories.map((cat) => {
             const isActive =
-              (cat.key === null && !activeCategory && !showFreeOnly) ||
-              (cat.key === "free" && showFreeOnly) ||
-              (cat.key !== "free" &&
-                cat.key !== null &&
-                !showFreeOnly &&
-                activeCategory === cat.key);
+              cat.key === null
+                ? !activeCategory && !showFreeOnly
+                : cat.key === "free"
+                  ? showFreeOnly
+                  : activeCategory === cat.key;
             return (
               <Button
                 key={cat.key ?? "all"}

@@ -22,6 +22,7 @@ import { getModelsByProviderId } from "@/shared/constants/models";
 import { getProviderServiceKinds, providerHasServiceKind } from "@/lib/providers/serviceKindIndex";
 import { providerLacksModelListing } from "@/lib/providers/modelListingCapability";
 import { compareTr, matchesAnyToken, matchesSearch } from "@/shared/utils/turkishText";
+import { isModelFreeBadge } from "@/shared/utils/freeModels";
 import { fetchWithTimeout } from "@/shared/utils/fetchTimeout";
 import {
   parseProviderDisplayModePreference,
@@ -118,6 +119,7 @@ export interface ProviderFilterUrlState {
   displayMode?: ProviderDisplayMode;
   category?: string | null;
   showFreeOnly?: boolean;
+  showFreeModelsOnly?: boolean;
   mediaKind?: string | null;
 }
 
@@ -131,8 +133,10 @@ export interface ProviderFilterUrlState {
  *   ?cat=<key>      active summary category (oauth, ide, free, no-auth, …)
  *   ?media=<key>    media/service-kind filter (image, video, music, …)
  *
- * "Free Tier" is encoded as `?cat=free` (showFreeOnly). Params carrying no
- * filter are removed so the URL stays canonical and shareable.
+ * "Free Tier" on its own is still encoded as `?cat=free`, so links shared before the
+ * filter became cumulative keep working; combining it with a category needs both
+ * params (`?cat=oauth&free=1`) because `?cat=` only carries one key. Params
+ * carrying no filter are removed so the URL stays canonical and shareable.
  */
 export function syncProviderFiltersToUrl(state: ProviderFilterUrlState): void {
   if (typeof window === "undefined") return;
@@ -152,8 +156,11 @@ export function syncProviderFiltersToUrl(state: ProviderFilterUrlState): void {
 
   setOrRemove("search", state.searchQuery?.trim());
   setOrRemove("model", state.modelSearchQuery?.trim());
+  // The switch only refines a model search, so it travels with one (AC-9).
+  setOrRemove("freeModel", state.showFreeModelsOnly && state.modelSearchQuery?.trim() ? "1" : null);
   setOrRemove("mode", state.displayMode && state.displayMode !== "all" ? state.displayMode : null);
-  setOrRemove("cat", state.showFreeOnly ? "free" : state.category || null);
+  setOrRemove("cat", state.category || (state.showFreeOnly ? "free" : null));
+  setOrRemove("free", state.showFreeOnly && state.category ? "1" : null);
   setOrRemove("media", state.mediaKind || null);
 
   if (changed) {
@@ -175,15 +182,23 @@ export function readProviderFiltersFromUrl(params: URLSearchParams): ProviderFil
   if (mode) state.displayMode = mode;
 
   const category = params.get("cat");
+  const freeOnlyParam = params.get("free") === "1";
   if (category && PROVIDER_CATEGORY_URL_VALUES.has(category)) {
     if (category === "free") {
       state.showFreeOnly = true;
       state.category = null;
     } else {
-      state.showFreeOnly = false;
+      state.showFreeOnly = freeOnlyParam;
       state.category = category;
     }
+  } else if (freeOnlyParam) {
+    state.showFreeOnly = true;
   }
+
+  // The free-model switch refines a model search; without one it is a no-op
+  // (AC-9), so a `?freeModel=1` without `?model=` is dropped rather than
+  // leaving the control stuck on.
+  if (model && params.get("freeModel") === "1") state.showFreeModelsOnly = true;
 
   const media = params.get("media");
   if (media && PROVIDER_SERVICE_KIND_URL_VALUES.has(media)) {
@@ -198,12 +213,15 @@ export function shouldShowProviderSection(
   activeCategory: string | null,
   showFreeOnly: boolean
 ): boolean {
-  if (showFreeOnly) return category === "free";
+  // A category wins over the free-tier switch: with both active the view shows
+  // that one section already filtered to free-tier providers (cumulative), not
+  // the cross-cutting Free section.
   if (activeCategory) return activeCategory === category;
 
   // Free is a cross-cutting view assembled from providers that already belong
   // to primary sections. Web Fetch has dedicated fetch-only providers, so its
   // section remains visible in the default view.
+  if (showFreeOnly) return category === "free";
   return category !== "free";
 }
 
@@ -500,7 +518,8 @@ export function filterConfiguredProviderEntries<TProvider>(
   modelSearchQuery?: string,
   serviceKindFilter?: string | null,
   liveModelsByProviderId?: LiveModelsByProviderId,
-  connections?: ProviderSearchConnection[]
+  connections?: ProviderSearchConnection[],
+  showFreeModelsOnly?: boolean
 ): ProviderEntry<TProvider>[] {
   let filtered = entries;
 
@@ -557,9 +576,17 @@ export function filterConfiguredProviderEntries<TProvider>(
 
   if (modelSearchQuery && modelSearchQuery.trim()) {
     const q = modelSearchQuery.trim();
+    // The free-model switch only narrows a model search; on its own it must
+    // have no effect (AC-9), which the enclosing query guard already ensures.
+    const requireFree = showFreeModelsOnly === true;
     filtered = filtered.filter((entry) => {
       const models = getFilterableModelsForEntry(entry.providerId, liveModelsByProviderId);
-      return models.some((m) => matchesSearch(m.id, q) || matchesSearch(m.name || "", q));
+      return models.some((m) => {
+        if (!matchesSearch(m.id, q) && !matchesSearch(m.name || "", q)) return false;
+        // Same predicate the provider page uses for its "Free" model badge, so
+        // a provider is listed exactly when the searched model is shown as free.
+        return !requireFree || isModelFreeBadge(entry.providerId, m);
+      });
     });
   }
 
