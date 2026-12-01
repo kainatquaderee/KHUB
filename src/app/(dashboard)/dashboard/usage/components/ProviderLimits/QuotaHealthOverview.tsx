@@ -21,6 +21,7 @@ import {
   type DisplayAccount,
 } from "./availabilityDisplay";
 import HealthAccountTooltip from "./HealthAccountTooltip";
+import ProviderAccountHealthBar from "./ProviderAccountHealthBar";
 import { useHealthText } from "./useHealthText";
 import { useProviderOrder } from "./useProviderOrder";
 import { useLegendVisibility } from "./useLegendVisibility";
@@ -128,6 +129,10 @@ function OverviewGroupHeader({
       <h3 className="break-words text-sm font-semibold">{label}</h3>
       <span className="text-xs text-text-muted">{t("accountsCount", { count })}</span>
       <HealthCounts accounts={accounts} />
+      <ProviderAccountHealthBar
+        connections={accounts.map((account) => account.connection)}
+        className="w-full"
+      />
     </>
   );
 }

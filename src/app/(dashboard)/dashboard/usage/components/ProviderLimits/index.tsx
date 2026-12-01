@@ -22,14 +22,12 @@ import Card from "@/shared/components/Card";
 import Select from "@/shared/components/Select";
 import { CardSkeleton } from "@/shared/components/Loading";
 import { pickDisplayValue } from "@/shared/utils/maskEmail";
-import {
-  supportsProviderQuota,
-  isProviderQuotaVisible,
-} from "@/shared/utils/providerQuotaVisibility";
+import { supportsProviderQuota } from "@/shared/utils/providerQuotaVisibility";
 import useEmailPrivacyStore from "@/store/emailPrivacyStore";
 import { useNotificationStore } from "@/store/notificationStore";
 
 import { useQuotaVisibility } from "./useQuotaVisibility";
+import { isQuotaPageConnection, multiAccountProviders } from "./quotaEligibility";
 import QuotaCutoffModal from "./QuotaCutoffModal";
 import QuotaCardGrid from "./QuotaCardGrid";
 import QuotaLayoutPicker, { useQuotaLayout } from "./QuotaLayoutPicker";
@@ -415,6 +413,18 @@ export default function ProviderLimits({
   }, []);
   useCachedQuotaPolling(fetchConnections, fetchCachedProviderLimits, applyCachedQuotaState);
 
+  /** Connections whose provider actually exposes a quota API; every other row on
+   * this page is listed for its account-health bar and must not be polled. */
+  const quotaFetchableIds = useMemo(
+    () =>
+      new Set(
+        connections
+          .filter((conn) => supportsProviderQuota(conn.provider, conn))
+          .map((conn) => conn.id)
+      ),
+    [connections]
+  );
+
   const fetchQuota = useCallback(
     async (
       connectionId: string,
@@ -422,6 +432,9 @@ export default function ProviderLimits({
       options: { force?: boolean; automatic?: boolean } = {}
     ) => {
       if (options.automatic && !canRequestLive()) return;
+      // Health-only rows (multi-account providers without a quota API) have
+      // nothing to fetch: /api/usage/<id> answers 400 for them by design.
+      if (!quotaFetchableIds.has(connectionId)) return;
       const force = options?.force === true;
       const now = Date.now();
       const lastFetch = lastFetchTimeRef.current[connectionId] || 0;
@@ -480,7 +493,7 @@ export default function ProviderLimits({
         setLoading((prev) => ({ ...prev, [connectionId]: false }));
       }
     },
-    [canRequestLive, scheduleLiveRetry]
+    [canRequestLive, scheduleLiveRetry, quotaFetchableIds]
   );
 
   const refreshProvider = useCallback(
@@ -565,15 +578,11 @@ export default function ProviderLimits({
     });
   }, [applyCachedQuotaState, fetchCachedProviderLimits, fetchConnections]);
 
+  const multiAccount = useMemo(() => multiAccountProviders(connections), [connections]);
+
   const filteredConnections = useMemo(
-    () =>
-      connections.filter(
-        (conn) =>
-          isProviderQuotaVisible(conn) &&
-          supportsProviderQuota(conn.provider, conn) &&
-          (conn.authType === "oauth" || conn.authType === "apikey")
-      ),
-    [connections]
+    () => connections.filter((conn) => isQuotaPageConnection(conn, multiAccount)),
+    [connections, multiAccount]
   );
 
   const sortedConnections = useMemo(() => {
