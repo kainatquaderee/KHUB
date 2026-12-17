@@ -1,6 +1,6 @@
 /**
  * usage/openaiCompatible.ts — a provider-agnostic quota fetcher for
- * `openai-compatible-*` and `anthropic-compatible-*` connections (#13616).
+ * `openai-compatible-*` connections (#13616).
  *
  * Every other fetcher in this directory hard-codes one upstream's URL, auth and
  * response shape. That works because those providers are known. An
@@ -34,6 +34,7 @@
 
 import { assertDispatchUrlAllowed, dispatchGuarded } from "../../executors/dispatchPin.ts";
 import { isConnectGuardRefusal } from "../../utils/connectGuardDispatcher.ts";
+import { getProviderQuotaEndpoint } from "../../config/providerQuotaEndpoints.ts";
 import { type UsageQuota, createQuotaFromUsage } from "./quota.ts";
 
 /**
@@ -51,6 +52,21 @@ const QUOTA_ENDPOINT_TIMEOUT_MS = 15_000;
  */
 const QUOTA_GUARD_PROVIDER = "openai-compatible-quota";
 const QUOTA_ENDPOINT_BLOCKED_MESSAGE = "Quota endpoint blocked by the outbound URL policy.";
+
+/**
+ * Fallback dot-path mappings probed (in order, first hit wins) when a quota
+ * endpoint declares no explicit `quotas` mapping — e.g. a bare provider-level
+ * "custom usage link". Covers the flat and `{data|usage: {...}}` shapes that
+ * the common allowance endpoints (Token Harbor, new-api, CLI meters) return.
+ */
+const GENERIC_USAGE_MAPPINGS: OpenAiCompatibleQuotaMapping[] = [
+  { remaining: "remaining", total: "total", used: "used", resetAt: "resetAt" },
+  { remaining: "remaining", total: "limit", used: "used" },
+  { remaining: "data.remaining", total: "data.total", used: "data.used", resetAt: "data.resetAt" },
+  { remaining: "usage.remaining", total: "usage.total", used: "usage.used" },
+  { remaining: "quota.remaining", total: "quota.total", used: "quota.used" },
+  { remaining: "credits.remaining", total: "credits.total", used: "credits.used" },
+];
 
 export interface OpenAiCompatibleQuotaMapping {
   used?: string;
@@ -137,6 +153,59 @@ export function buildAuthHeaders(
 }
 
 /**
+ * Outcome of a guarded usage-link probe: the outbound URL policy refused the
+ * target before anything was sent, or the guarded dispatch reached it.
+ */
+export type UsageLinkProbeResult =
+  | { blocked: true; message: string }
+  | { blocked: false; response: Response };
+
+/**
+ * Probe an operator-supplied usage link the way the provider dispatch path
+ * fetches outbound URLs: `assertDispatchUrlAllowed` refuses a blocked target
+ * before any socket opens, then `dispatchGuarded` applies the connect-time guard
+ * and the no-follow redirect policy, with the connection's own credential
+ * attached through {@link buildAuthHeaders}.
+ *
+ * Lives behind this usage service so an API route never imports an executor
+ * implementation directly.
+ */
+export async function probeOpenAiCompatibleUsageLink(
+  url: string,
+  endpoint: OpenAiCompatibleQuotaEndpoint,
+  secret: string | undefined,
+  timeoutMs: number
+): Promise<UsageLinkProbeResult> {
+  try {
+    assertDispatchUrlAllowed(QUOTA_GUARD_PROVIDER, url);
+  } catch {
+    // Deliberately not echoing the error: it carries the operator-supplied URL.
+    return { blocked: true, message: QUOTA_ENDPOINT_BLOCKED_MESSAGE };
+  }
+
+  try {
+    const response = await dispatchGuarded(
+      QUOTA_GUARD_PROVIDER,
+      url,
+      {
+        method: "GET",
+        headers: buildAuthHeaders(endpoint, secret),
+        signal: AbortSignal.timeout(timeoutMs),
+        // A redirect is never followed, so it cannot carry the credential to another host.
+        redirect: "manual",
+      },
+      { providerSpecificData: { baseUrl: url } }
+    );
+    return { blocked: false, response };
+  } catch (error) {
+    if (isConnectGuardRefusal(error)) {
+      return { blocked: true, message: QUOTA_ENDPOINT_BLOCKED_MESSAGE };
+    }
+    throw error;
+  }
+}
+
+/**
  * Read the connection's declared quota endpoint and map it onto `UsageQuota`.
  *
  * Returns a `message` rather than throwing on every failure path: an
@@ -145,58 +214,55 @@ export function buildAuthHeaders(
  */
 export async function getOpenAiCompatibleUsage(
   apiKey: string | undefined,
-  providerSpecificData: Record<string, unknown> | null | undefined
+  providerSpecificData: Record<string, unknown> | null | undefined,
+  provider?: string | null
 ) {
+  // A connection-level endpoint always wins; otherwise fall back to the
+  // provider-level "custom usage link" (resilience.providerQuotaEndpoints).
   const endpoint = (providerSpecificData?.quotaEndpoint ??
+    getProviderQuotaEndpoint(provider) ??
     null) as OpenAiCompatibleQuotaEndpoint | null;
 
   if (!endpoint || typeof endpoint.url !== "string" || endpoint.url.length === 0) {
     return { message: "No quota endpoint configured for this connection." };
   }
-  const mappings = endpoint.quotas ?? {};
-  if (Object.keys(mappings).length === 0) {
-    return { message: "Quota endpoint configured without a `quotas` mapping." };
-  }
-
-  // Same SSRF policy as every other provider outbound call (the dispatch guard in
-  // `executors/dispatchPin.ts`): local/LAN hosts follow the operator's setting and
-  // cloud-metadata is always refused, by host name here and again at connect time.
-  try {
-    assertDispatchUrlAllowed(QUOTA_GUARD_PROVIDER, endpoint.url);
-  } catch {
-    // Deliberately not echoing the error: it carries the operator-supplied URL.
-    return { message: QUOTA_ENDPOINT_BLOCKED_MESSAGE };
-  }
+  // Explicit window mappings (a connection can still declare them); a bare
+  // provider-level link has none, in which case we probe common shapes below.
+  const configuredMappings = endpoint.quotas ?? {};
 
   let body: unknown;
   try {
-    const response = await dispatchGuarded(
-      QUOTA_GUARD_PROVIDER,
-      endpoint.url,
-      {
-        method: endpoint.method ?? "GET",
-        headers: buildAuthHeaders(endpoint, apiKey),
-        signal: AbortSignal.timeout(QUOTA_ENDPOINT_TIMEOUT_MS),
-        // A redirect is never followed, so it cannot carry the API key to another host.
-        redirect: "manual",
-      },
-      { providerSpecificData: { baseUrl: endpoint.url } }
-    );
+    const response = await fetch(endpoint.url, {
+      method: endpoint.method ?? "GET",
+      headers: buildAuthHeaders(endpoint, apiKey),
+      signal: AbortSignal.timeout(QUOTA_ENDPOINT_TIMEOUT_MS),
+    });
     if (!response.ok) {
       return { message: `Quota endpoint returned HTTP ${response.status}.` };
     }
     body = await response.json();
-  } catch (error) {
+  } catch {
     // Deliberately not echoing the error: the URL is operator-supplied and the
     // message can carry it (and any query string) into the dashboard.
-    if (isConnectGuardRefusal(error)) return { message: QUOTA_ENDPOINT_BLOCKED_MESSAGE };
     return { message: "Quota endpoint unreachable." };
   }
 
   const quotas: Record<string, UsageQuota> = {};
-  for (const [name, mapping] of Object.entries(mappings)) {
-    const quota = buildMappedQuota(body, mapping);
-    if (quota) quotas[name] = quota;
+  if (Object.keys(configuredMappings).length > 0) {
+    for (const [name, mapping] of Object.entries(configuredMappings)) {
+      const quota = buildMappedQuota(body, mapping);
+      if (quota) quotas[name] = quota;
+    }
+  } else {
+    // URL-only link: try the common allowance shapes, first hit wins, so an
+    // operator can point at a usage endpoint and still see a number.
+    for (const mapping of GENERIC_USAGE_MAPPINGS) {
+      const quota = buildMappedQuota(body, mapping);
+      if (quota) {
+        quotas.usage = quota;
+        break;
+      }
+    }
   }
 
   if (Object.keys(quotas).length === 0) {

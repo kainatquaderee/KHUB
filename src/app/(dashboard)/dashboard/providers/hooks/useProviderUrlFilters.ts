@@ -24,6 +24,8 @@ interface UseProviderUrlFiltersArgs {
   setActiveCategory: (value: string | null) => void;
   showFreeOnly: boolean;
   setShowFreeOnly: (value: boolean) => void;
+  showFreeModelsOnly: boolean;
+  setShowFreeModelsOnly: (value: boolean) => void;
   activeServiceKind: string | null;
   setActiveServiceKind: (value: string | null) => void;
   connectionStatus: ProviderConnectionStatusFilter;
@@ -54,6 +56,8 @@ export function useProviderUrlFilters({
   setActiveCategory,
   showFreeOnly,
   setShowFreeOnly,
+  showFreeModelsOnly,
+  setShowFreeModelsOnly,
   activeServiceKind,
   setActiveServiceKind,
   connectionStatus,
@@ -81,6 +85,7 @@ export function useProviderUrlFilters({
     setModelSearchQuery(urlFilters.modelSearchQuery ?? "");
     setActiveCategory(urlFilters.category ?? null);
     setShowFreeOnly(urlFilters.showFreeOnly ?? false);
+    setShowFreeModelsOnly(urlFilters.showFreeModelsOnly ?? false);
     setActiveServiceKind(urlFilters.mediaKind ?? null);
     setConnectionStatus(urlFilters.connectionStatus ?? "all");
   }
@@ -95,6 +100,7 @@ export function useProviderUrlFilters({
       displayMode: providerDisplayMode,
       category: activeCategory,
       showFreeOnly,
+      showFreeModelsOnly,
       mediaKind: activeServiceKind,
       connectionStatus,
     });
@@ -106,6 +112,7 @@ export function useProviderUrlFilters({
     providerDisplayMode,
     activeCategory,
     showFreeOnly,
+    showFreeModelsOnly,
     activeServiceKind,
     connectionStatus,
   ]);

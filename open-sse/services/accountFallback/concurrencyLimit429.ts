@@ -17,9 +17,11 @@ export const CONCURRENCY_LIMIT_COOLDOWN_MS = 1_000;
 
 export const CONCURRENCY_LIMITED_REASON = "concurrency_limited";
 
+// Local mirror of accountFallback's RetryHintProvenance (kept structural to avoid an
+// import cycle: accountFallback imports this module).
 type RetryHint = {
   retryAfterMs: number;
-  provenance: "header" | "google_rpc_retry_info" | "body" | "body_structured" | "body_iso_reset";
+  provenance: "header" | "google_rpc_retry_info" | "body_absolute" | "body";
 };
 
 export function buildConcurrencyLimitFallback(

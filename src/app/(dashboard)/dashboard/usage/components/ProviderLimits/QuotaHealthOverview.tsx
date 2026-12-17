@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
-import { useSharedHoverCard, type SharedHoverCardState } from "@omniroute/ui-kit/hover-card";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { useNow } from "next-intl";
 import Button from "@/shared/components/Button";
 import Icon from "@/shared/components/Icon";
@@ -21,51 +20,37 @@ import {
   DISPLAY_LABELS,
   type DisplayAccount,
 } from "./availabilityDisplay";
-import HealthAccountTooltip, { HealthAccountCardContent } from "./HealthAccountTooltip";
+import HealthAccountTooltip from "./HealthAccountTooltip";
+import ProviderAccountHealthBar from "./ProviderAccountHealthBar";
 import { useHealthText } from "./useHealthText";
 import { useProviderOrder } from "./useProviderOrder";
 import { useLegendVisibility } from "./useLegendVisibility";
 import { SortableProviderRow, ProviderSortContext } from "./ProviderRowSort";
 import { CAPSULE_CLASS, capsuleStyle, CapsuleWater } from "./HealthCapsule";
 import { HealthBanner, HealthLegend, HealthCounts } from "./HealthOverviewChrome";
-import ProviderQuotaTotals from "./ProviderQuotaTotals";
-import { providerQuotaTotalsByProvider, type ProviderQuotaTotal } from "./providerQuotaTotal";
-
-/** The hover-card value of a capsule: its connection and, inside a pool, the pool. */
-function capsuleValue(connectionId: string, pool?: string) {
-  return JSON.stringify([connectionId, pool ?? null]);
-}
-function parseCapsuleValue(value: string): { id: string; pool?: string } {
-  const [id, pool] = JSON.parse(value) as [string, string | null];
-  return { id, pool: pool ?? undefined };
-}
-
-type OverviewProviderGroup = {
-  provider: string;
-  accounts: HealthAccount[];
-  totals: ProviderQuotaTotal[];
-};
 
 function OverviewCapsules({
   list,
   selected,
-  card,
+  preview,
   id,
   label,
   poolLabel,
   primary,
   all,
   setSelected,
+  setPreview,
 }: {
   list: DisplayAccount[];
   selected: string | null;
-  card: SharedHoverCardState;
+  preview: { id: string; pool?: string } | null;
   id: string;
   label: (connection: HealthConnection) => string;
   poolLabel: (id: string) => string;
   primary: (account: HealthAccount) => string;
   all: (key: string) => string;
   setSelected: (id: string | null) => void;
+  setPreview: (value: { id: string; pool?: string; anchor: HTMLElement } | null) => void;
 }) {
   return (
     <div className="flex min-w-0 flex-wrap gap-x-[4px] gap-y-[6px]">
@@ -81,12 +66,31 @@ function OverviewCapsules({
             data-kind={account.kind}
             data-account={account.connection.id}
             aria-label={`${label(account.connection)}${account.poolId ? ` · ${poolLabel(account.poolId)}` : ""} · ${all(DISPLAY_LABELS[account.kind])} · ${primary(account)}`}
+            aria-describedby={
+              preview?.id === account.connection.id && preview?.pool === account.poolId
+                ? `${id}-preview`
+                : undefined
+            }
             aria-expanded={expanded}
             aria-controls={expanded ? `${id}-details` : undefined}
-            // One card for every capsule: pointer rest or keyboard focus opens it (kit hook).
-            {...card.getTriggerProps(capsuleValue(account.connection.id, account.poolId))}
+            onMouseEnter={(event) =>
+              setPreview({
+                id: account.connection.id,
+                pool: account.poolId,
+                anchor: event.currentTarget,
+              })
+            }
+            onMouseLeave={() => setPreview(null)}
+            onFocus={(event) =>
+              setPreview({
+                id: account.connection.id,
+                pool: account.poolId,
+                anchor: event.currentTarget,
+              })
+            }
+            onBlur={() => setPreview(null)}
             onClick={() => setSelected(expanded ? null : account.connection.id)}
-            className={`${CAPSULE_CLASS} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:brightness-110 ${visualKind === "empty" ? "border border-dashed border-text-muted" : ""}`}
+            className={`${CAPSULE_CLASS} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:brightness-110 ${visualKind === "empty" ? "border border-dashed border-text-muted" : ""}`}
             style={capsuleStyle(visualKind)}
           >
             <CapsuleWater kind={visualKind} fill={account.fill} partial={account.partial} />
@@ -122,11 +126,13 @@ function OverviewGroupHeader({
               : DISPLAY_COLORS[worst?.kind || "empty"],
         }}
       />
-      <h3 className="ci-heading break-words" data-size="sm">
-        {label}
-      </h3>
+      <h3 className="break-words text-sm font-semibold">{label}</h3>
       <span className="text-xs text-text-muted">{t("accountsCount", { count })}</span>
       <HealthCounts accounts={accounts} />
+      <ProviderAccountHealthBar
+        connections={accounts.map((account) => account.connection)}
+        className="w-full"
+      />
     </>
   );
 }
@@ -166,7 +172,7 @@ function OverviewGroup({
   group,
   now,
   selected,
-  card,
+  preview,
   id,
   providerLabels,
   t,
@@ -175,11 +181,12 @@ function OverviewGroup({
   primary,
   all,
   setSelected,
+  setPreview,
 }: {
-  group: OverviewProviderGroup;
+  group: { provider: string; accounts: HealthAccount[] };
   now: number;
   selected: string | null;
-  card: SharedHoverCardState;
+  preview: { id: string; pool?: string } | null;
   id: string;
   providerLabels: Record<string, string>;
   t: (key: string, values?: Record<string, unknown>) => string;
@@ -188,6 +195,7 @@ function OverviewGroup({
   primary: (account: HealthAccount) => string;
   all: (key: string) => string;
   setSelected: (id: string | null) => void;
+  setPreview: (value: { id: string; pool?: string; anchor: HTMLElement } | null) => void;
 }) {
   const list = group.accounts.map((account) => displayAccount(account, now));
   const ids = [...new Set(group.accounts.flatMap(poolIds))].sort();
@@ -200,13 +208,14 @@ function OverviewGroup({
     <OverviewCapsules
       list={items}
       selected={selected}
-      card={card}
+      preview={preview}
       id={id}
       label={label}
       poolLabel={poolLabel}
       primary={primary}
       all={all}
       setSelected={setSelected}
+      setPreview={setPreview}
     />
   );
   return (
@@ -223,7 +232,6 @@ function OverviewGroup({
         />
       }
     >
-      <ProviderQuotaTotals totals={group.totals} />
       <OverviewGroupContent
         accounts={group.accounts}
         ids={ids}
@@ -259,7 +267,7 @@ function OverviewHeader({
   return (
     <>
       <div className="flex flex-wrap items-center gap-[10px] border-b border-border px-[18px] py-[14px]">
-        <h2 className="text-[15px]">{t("healthTitle")}</h2>
+        <h2 className="text-[15px] font-semibold">{t("healthTitle")}</h2>
         <span className="min-w-0 text-xs text-text-muted">
           {t("healthAccountHint")} ·{" "}
           {t("healthRuntimeObserved", { time: relative(oldest("runtimeObservedAt")) })} ·{" "}
@@ -302,7 +310,7 @@ function OverviewGroups({
   reorder,
   now,
   selected,
-  card,
+  preview,
   id,
   t,
   poolLabel,
@@ -310,14 +318,15 @@ function OverviewGroups({
   primary,
   all,
   setSelected,
+  setPreview,
 }: {
-  groups: OverviewProviderGroup[];
+  groups: Array<{ provider: string; accounts: HealthAccount[] }>;
   order: string[];
   providerLabels: Record<string, string>;
   reorder: (visible: string[]) => void;
   now: number;
   selected: string | null;
-  card: SharedHoverCardState;
+  preview: { id: string; pool?: string } | null;
   id: string;
   t: (key: string, values?: Record<string, unknown>) => string;
   poolLabel: (id: string) => string;
@@ -325,6 +334,7 @@ function OverviewGroups({
   primary: (account: HealthAccount) => string;
   all: (key: string) => string;
   setSelected: (id: string | null) => void;
+  setPreview: (value: { id: string; pool?: string; anchor: HTMLElement } | null) => void;
 }) {
   return (
     <ProviderSortContext ids={order} labels={providerLabels} onReorder={reorder}>
@@ -334,7 +344,7 @@ function OverviewGroups({
           group={group}
           now={now}
           selected={selected}
-          card={card}
+          preview={preview}
           id={id}
           providerLabels={providerLabels}
           t={t}
@@ -343,15 +353,17 @@ function OverviewGroups({
           primary={primary}
           all={all}
           setSelected={setSelected}
+          setPreview={setPreview}
         />
       ))}
     </ProviderSortContext>
   );
 }
 function OverviewDetails({
-  rows,
+  currentPreview,
   selectedAccount,
-  card,
+  previewAccount,
+  preview,
   id,
   now,
   label,
@@ -359,9 +371,10 @@ function OverviewDetails({
   renderCard,
   t,
 }: {
-  rows: HealthAccount[];
+  currentPreview: DisplayAccount | undefined;
   selectedAccount: HealthAccount | undefined;
-  card: SharedHoverCardState;
+  previewAccount: HealthAccount | undefined;
+  preview: { id: string; pool?: string; anchor: HTMLElement } | null;
   id: string;
   now: number;
   label: (connection: HealthConnection) => string;
@@ -371,30 +384,24 @@ function OverviewDetails({
 }) {
   return (
     <>
-      <HealthAccountTooltip card={card}>
-        {(value) => {
-          const { id: connectionId, pool } = parseCapsuleValue(value);
-          // The account can leave the list (a filter) while its card is still closing.
-          const account = rows.find((row) => row.connection.id === connectionId);
-          if (!account) return null;
-          return (
-            <HealthAccountCardContent
-              account={pool ? displayPool(account, pool, now) : displayAccount(account, now)}
-              label={`${label(account.connection)}${pool ? ` · ${poolLabel(pool)}` : ""}`}
-              otherPools={
-                pool
-                  ? poolIds(account)
-                      .filter((other) => other !== pool)
-                      .map((other) => displayPool(account, other, now))
-                  : undefined
-              }
-            />
-          );
-        }}
-      </HealthAccountTooltip>
+      {currentPreview && (
+        <HealthAccountTooltip
+          id={`${id}-preview`}
+          account={currentPreview}
+          label={`${label(currentPreview.connection)}${preview?.pool ? ` · ${poolLabel(preview.pool)}` : ""}`}
+          anchor={preview!.anchor}
+          otherPools={
+            preview?.pool
+              ? poolIds(previewAccount!)
+                  .filter((pool) => pool !== preview.pool)
+                  .map((pool) => displayPool(previewAccount!, pool, now))
+              : undefined
+          }
+        />
+      )}
       {selectedAccount && (
         <div id={`${id}-details`} className="max-w-2xl space-y-2">
-          <h4 className="ci-heading" data-size="sm">
+          <h4 className="text-sm font-medium text-text-main">
             {label(selectedAccount.connection)} · {t("columnDetails")}
           </h4>
           {renderCard(selectedAccount.connection)}
@@ -411,7 +418,8 @@ function useOverviewProjection(
   now: number,
   selected: string | null,
   setSelected: (id: string | null) => void,
-  quotaVisibility?: Record<string, { hidden?: string[] }>
+  preview: { id: string; pool?: string; anchor: HTMLElement } | null,
+  setPreview: (value: { id: string; pool?: string; anchor: HTMLElement } | null) => void
 ) {
   const rows = useMemo(
     () =>
@@ -421,10 +429,6 @@ function useOverviewProjection(
           buildHealthAccount(connection, quotaData[connection.id], {}, now)
       ),
     [connections, accounts, quotaData, now]
-  );
-  const totalsByProvider = useMemo(
-    () => providerQuotaTotalsByProvider(connections, quotaData, quotaVisibility),
-    [connections, quotaData, quotaVisibility]
   );
   const {
     order: completeOrder,
@@ -442,11 +446,24 @@ function useOverviewProjection(
   const groups = order.map((provider) => ({
     provider,
     accounts: rows.filter((account) => account.connection.provider === provider),
-    totals: totalsByProvider.get(provider) ?? [],
   }));
   const display = rows.map((account) => displayAccount(account, now));
   const selectedAccount = rows.find((account) => account.connection.id === selected);
+  const previewAccount = preview && rows.find((account) => account.connection.id === preview.id);
+  const currentPreview =
+    previewAccount &&
+    (preview.pool
+      ? displayPool(previewAccount, preview.pool, now)
+      : displayAccount(previewAccount, now));
   if (selected && !selectedAccount) setSelected(null);
+  if (preview && !currentPreview) setPreview(null);
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreview(null);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [setPreview]);
   return {
     rows,
     order,
@@ -456,6 +473,8 @@ function useOverviewProjection(
     groups,
     display,
     selectedAccount,
+    previewAccount,
+    currentPreview,
   };
 }
 
@@ -470,20 +489,22 @@ type OverviewContentProps = {
   t: (key: string, values?: Record<string, unknown>) => string;
   relative: (value?: string | null) => string;
   oldest: (key: "runtimeObservedAt" | "quotaObservedAt") => string | undefined;
-  groups: OverviewProviderGroup[];
+  groups: Array<{ provider: string; accounts: HealthAccount[] }>;
   order: string[];
   providerLabels: Record<string, string>;
   reorder: (visible: string[]) => void;
   now: number;
   selected: string | null;
-  card: SharedHoverCardState;
+  preview: { id: string; pool?: string; anchor: HTMLElement } | null;
   poolLabel: (id: string) => string;
   label: (connection: HealthConnection) => string;
   primary: (account: HealthAccount) => string;
   all: (key: string) => string;
   setSelected: (id: string | null) => void;
-  rows: HealthAccount[];
+  setPreview: (value: { id: string; pool?: string; anchor: HTMLElement } | null) => void;
+  currentPreview: DisplayAccount | undefined;
   selectedAccount: HealthAccount | undefined;
+  previewAccount: HealthAccount | undefined;
   renderCard: (connection: HealthConnection) => ReactNode;
 };
 function OverviewContent({
@@ -503,14 +524,16 @@ function OverviewContent({
   reorder,
   now,
   selected,
-  card,
+  preview,
   poolLabel,
   label,
   primary,
   all,
   setSelected,
-  rows,
+  setPreview,
+  currentPreview,
   selectedAccount,
+  previewAccount,
   renderCard,
 }: OverviewContentProps) {
   return (
@@ -535,7 +558,7 @@ function OverviewContent({
           reorder={reorder}
           now={now}
           selected={selected}
-          card={card}
+          preview={preview}
           id={id}
           t={t}
           poolLabel={poolLabel}
@@ -543,12 +566,14 @@ function OverviewContent({
           primary={primary}
           all={all}
           setSelected={setSelected}
+          setPreview={setPreview}
         />
       </div>
       <OverviewDetails
-        rows={rows}
+        currentPreview={currentPreview}
         selectedAccount={selectedAccount}
-        card={card}
+        previewAccount={previewAccount}
+        preview={preview}
         id={id}
         now={now}
         label={label}
@@ -584,7 +609,6 @@ export default function QuotaHealthOverview({
   accounts,
   providerLabels,
   emailsVisible,
-  quotaVisibility,
   summaryFailed = false,
   renderCard,
 }: Props) {
@@ -593,8 +617,9 @@ export default function QuotaHealthOverview({
   const { legendHidden, toggleLegend } = useLegendVisibility();
   const now = useNow({ updateInterval: 1000 }).getTime();
   const [selected, setSelected] = useState<string | null>(null);
-  // One hover card for every capsule (up to hundreds): the kit hook owns the hover intent.
-  const card = useSharedHoverCard();
+  const [preview, setPreview] = useState<{ id: string; pool?: string; anchor: HTMLElement } | null>(
+    null
+  );
   const projection = useOverviewProjection(
     connections,
     quotaData,
@@ -602,9 +627,20 @@ export default function QuotaHealthOverview({
     now,
     selected,
     setSelected,
-    quotaVisibility
+    preview,
+    setPreview
   );
-  const { order, custom, reset, reorder, groups, display, selectedAccount } = projection;
+  const {
+    order,
+    custom,
+    reset,
+    reorder,
+    groups,
+    display,
+    selectedAccount,
+    previewAccount,
+    currentPreview,
+  } = projection;
   const label = (c: HealthConnection) =>
     pickDisplayValue([c.name, c.displayName, c.email], emailsVisible, c.provider) || c.id;
   return (
@@ -625,14 +661,16 @@ export default function QuotaHealthOverview({
       reorder={reorder}
       now={now}
       selected={selected}
-      card={card}
+      preview={preview}
       poolLabel={poolLabel}
       label={label}
       primary={primary}
       all={all}
       setSelected={setSelected}
-      rows={projection.rows}
+      setPreview={setPreview}
+      currentPreview={currentPreview}
       selectedAccount={selectedAccount}
+      previewAccount={previewAccount}
       renderCard={renderCard}
     />
   );

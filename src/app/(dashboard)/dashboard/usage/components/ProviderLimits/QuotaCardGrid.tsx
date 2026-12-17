@@ -7,6 +7,8 @@ import { useProviderOrder } from "./useProviderOrder";
 import { ProviderSortContext, SortableProviderBlock } from "./ProviderRowSort";
 import QuotaCard from "./QuotaCard";
 import QuotaHealthOverview from "./QuotaHealthOverview";
+import ProviderAccountHealthBar from "./ProviderAccountHealthBar";
+import type { AccountHealthInput } from "./providerHealthBar";
 import { buildHealthGroups, type HealthAccount } from "./healthOverview";
 import { displayAccount } from "./availabilityDisplay";
 import { HealthCounts } from "./HealthOverviewChrome";
@@ -166,6 +168,7 @@ function ProviderQuotaHeader({
   providerLabel,
   activeCount,
   count,
+  connections,
   open,
   dragHandle,
 }: {
@@ -174,6 +177,7 @@ function ProviderQuotaHeader({
   providerLabel: string;
   activeCount: number;
   count: number;
+  connections: readonly AccountHealthInput[];
   open: boolean;
 }) {
   const t = useTranslations("usage");
@@ -204,6 +208,7 @@ function ProviderQuotaHeader({
         <p className="text-2xs text-text-muted tabular-nums">
           {t("activeCount", { count: activeCount })} / {t("accountsCount", { count })}
         </p>
+        <ProviderAccountHealthBar connections={connections} className="mt-2" />
       </div>
       {group && <HealthCounts accounts={group.accounts.map((a) => displayAccount(a))} />}
     </summary>
@@ -260,6 +265,7 @@ function ProviderQuotaSection({
         providerLabel={providerLabels[provider] || provider}
         activeCount={activeCount}
         count={connections.length}
+        connections={connections}
         open={open}
       />
       <div className="px-3 pb-3">

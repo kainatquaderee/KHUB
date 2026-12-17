@@ -1,4 +1,3 @@
-import { z } from "zod";
 import {
   getStaticProviderCatalogGroup,
   resolveProviderCatalogEntry,
@@ -23,8 +22,8 @@ import { getModelsByProviderId } from "@/shared/constants/models";
 import { getProviderServiceKinds, providerHasServiceKind } from "@/lib/providers/serviceKindIndex";
 import { providerLacksModelListing } from "@/lib/providers/modelListingCapability";
 import { compareTr, matchesAnyToken, matchesSearch } from "@/shared/utils/turkishText";
+import { isModelFreeBadge } from "@/shared/utils/freeModels";
 import { fetchWithTimeout } from "@/shared/utils/fetchTimeout";
-import type { ProviderReferralLink } from "@/shared/validation/providerSchema";
 import {
   parseProviderDisplayModePreference,
   type ProviderDisplayMode,
@@ -33,7 +32,6 @@ import { getFeaturedProviderRank } from "./featuredProviders";
 
 export interface ProviderStatsSnapshot {
   total?: number;
-  allDisabled?: boolean;
   [key: string]: unknown;
 }
 
@@ -115,21 +113,14 @@ const PROVIDER_SERVICE_KIND_URL_VALUES = new Set([
   "embedding",
 ]);
 
-const providerConnectionStatusSchema = z.enum(["all", "active", "inactive", "no-connection"]);
-export type ProviderConnectionStatusFilter = z.infer<typeof providerConnectionStatusSchema>;
-
-export function parseProviderConnectionStatus(value: unknown): ProviderConnectionStatusFilter {
-  return providerConnectionStatusSchema.safeParse(value).data ?? "all";
-}
-
 export interface ProviderFilterUrlState {
   searchQuery?: string;
   modelSearchQuery?: string;
   displayMode?: ProviderDisplayMode;
   category?: string | null;
   showFreeOnly?: boolean;
+  showFreeModelsOnly?: boolean;
   mediaKind?: string | null;
-  connectionStatus?: ProviderConnectionStatusFilter;
 }
 
 /**
@@ -141,10 +132,11 @@ export interface ProviderFilterUrlState {
  *   ?mode=all|configured|compact  display mode (All / Configured / Compact)
  *   ?cat=<key>      active summary category (oauth, ide, free, no-auth, …)
  *   ?media=<key>    media/service-kind filter (image, video, music, …)
- *   ?status=<key>   connection status (active, inactive, no-connection)
  *
- * "Free Tier" is encoded as `?cat=free` (showFreeOnly). Params carrying no
- * filter are removed so the URL stays canonical and shareable.
+ * "Free Tier" on its own is still encoded as `?cat=free`, so links shared before the
+ * filter became cumulative keep working; combining it with a category needs both
+ * params (`?cat=oauth&free=1`) because `?cat=` only carries one key. Params
+ * carrying no filter are removed so the URL stays canonical and shareable.
  */
 export function syncProviderFiltersToUrl(state: ProviderFilterUrlState): void {
   if (typeof window === "undefined") return;
@@ -164,10 +156,12 @@ export function syncProviderFiltersToUrl(state: ProviderFilterUrlState): void {
 
   setOrRemove("search", state.searchQuery?.trim());
   setOrRemove("model", state.modelSearchQuery?.trim());
+  // The switch only refines a model search, so it travels with one (AC-9).
+  setOrRemove("freeModel", state.showFreeModelsOnly && state.modelSearchQuery?.trim() ? "1" : null);
   setOrRemove("mode", state.displayMode && state.displayMode !== "all" ? state.displayMode : null);
-  setOrRemove("cat", state.showFreeOnly ? "free" : state.category || null);
+  setOrRemove("cat", state.category || (state.showFreeOnly ? "free" : null));
+  setOrRemove("free", state.showFreeOnly && state.category ? "1" : null);
   setOrRemove("media", state.mediaKind || null);
-  setOrRemove("status", state.connectionStatus === "all" ? null : state.connectionStatus);
 
   if (changed) {
     window.history.replaceState(window.history.state, "", url.toString());
@@ -188,23 +182,28 @@ export function readProviderFiltersFromUrl(params: URLSearchParams): ProviderFil
   if (mode) state.displayMode = mode;
 
   const category = params.get("cat");
+  const freeOnlyParam = params.get("free") === "1";
   if (category && PROVIDER_CATEGORY_URL_VALUES.has(category)) {
     if (category === "free") {
       state.showFreeOnly = true;
       state.category = null;
     } else {
-      state.showFreeOnly = false;
+      state.showFreeOnly = freeOnlyParam;
       state.category = category;
     }
+  } else if (freeOnlyParam) {
+    state.showFreeOnly = true;
   }
+
+  // The free-model switch refines a model search; without one it is a no-op
+  // (AC-9), so a `?freeModel=1` without `?model=` is dropped rather than
+  // leaving the control stuck on.
+  if (model && params.get("freeModel") === "1") state.showFreeModelsOnly = true;
 
   const media = params.get("media");
   if (media && PROVIDER_SERVICE_KIND_URL_VALUES.has(media)) {
     state.mediaKind = media;
   }
-
-  const connectionStatus = parseProviderConnectionStatus(params.get("status"));
-  if (connectionStatus !== "all") state.connectionStatus = connectionStatus;
 
   return state;
 }
@@ -214,12 +213,15 @@ export function shouldShowProviderSection(
   activeCategory: string | null,
   showFreeOnly: boolean
 ): boolean {
-  if (showFreeOnly) return category === "free";
+  // A category wins over the free-tier switch: with both active the view shows
+  // that one section already filtered to free-tier providers (cumulative), not
+  // the cross-cutting Free section.
   if (activeCategory) return activeCategory === category;
 
   // Free is a cross-cutting view assembled from providers that already belong
   // to primary sections. Web Fetch has dedicated fetch-only providers, so its
   // section remains visible in the default view.
+  if (showFreeOnly) return category === "free";
   return category !== "free";
 }
 
@@ -323,14 +325,6 @@ type GetProviderStats = (
   providerId: string,
   authType: ProviderEntry["toggleAuthType"]
 ) => ProviderStatsSnapshot;
-
-export function getLatestProviderConnectionError<T extends { lastErrorAt?: string | null }>(
-  errorConnections: T[]
-): T | undefined {
-  return errorConnections.sort(
-    (a, b) => new Date(b.lastErrorAt || 0).getTime() - new Date(a.lastErrorAt || 0).getTime()
-  )[0];
-}
 
 function getProviderSortLabel<TProvider>(entry: ProviderEntry<TProvider>): string {
   const provider = entry.provider as Record<string, unknown>;
@@ -516,11 +510,6 @@ function connectionSearchHaystacks(conn: ProviderSearchConnection): string[] {
   ];
 }
 
-function getProviderConnectionStatus(stats: ProviderStatsSnapshot): ProviderConnectionStatusFilter {
-  if (!stats?.total) return "no-connection";
-  return stats.allDisabled ? "inactive" : "active";
-}
-
 export function filterConfiguredProviderEntries<TProvider>(
   entries: ProviderEntry<TProvider>[],
   showConfiguredOnly: boolean,
@@ -530,12 +519,9 @@ export function filterConfiguredProviderEntries<TProvider>(
   serviceKindFilter?: string | null,
   liveModelsByProviderId?: LiveModelsByProviderId,
   connections?: ProviderSearchConnection[],
-  connectionStatus: ProviderConnectionStatusFilter = "all"
+  showFreeModelsOnly?: boolean
 ): ProviderEntry<TProvider>[] {
-  let filtered =
-    connectionStatus === "all"
-      ? entries
-      : entries.filter((entry) => getProviderConnectionStatus(entry.stats) === connectionStatus);
+  let filtered = entries;
 
   // #4240: category (serviceKind) filter — keep providers whose declared OR
   // registry-derived serviceKinds include the selected kind. Composes with the
@@ -590,9 +576,17 @@ export function filterConfiguredProviderEntries<TProvider>(
 
   if (modelSearchQuery && modelSearchQuery.trim()) {
     const q = modelSearchQuery.trim();
+    // The free-model switch only narrows a model search; on its own it must
+    // have no effect (AC-9), which the enclosing query guard already ensures.
+    const requireFree = showFreeModelsOnly === true;
     filtered = filtered.filter((entry) => {
       const models = getFilterableModelsForEntry(entry.providerId, liveModelsByProviderId);
-      return models.some((m) => matchesSearch(m.id, q) || matchesSearch(m.name || "", q));
+      return models.some((m) => {
+        if (!matchesSearch(m.id, q) && !matchesSearch(m.name || "", q)) return false;
+        // Same predicate the provider page uses for its "Free" model badge, so
+        // a provider is listed exactly when the searched model is shown as free.
+        return !requireFree || isModelFreeBadge(entry.providerId, m);
+      });
     });
   }
 
@@ -637,41 +631,41 @@ export function buildCompactProviderEntries<TProvider>(
   return visibleEntries;
 }
 
-interface ProviderHeaderRadarReferral {
-  kind: string;
-  isDefault: boolean;
-  disclosure: "referral" | "no-referral" | "legacy";
-  officialUrl?: string;
-  url: string;
-  termsUrl?: string;
+/**
+ * Result of `resolveProviderHeaderLink` — decides whether the provider name
+ * link on the detail page header (`ProviderPageHeader`) points at the
+ * static catalog `website` or at a Radar referral link.
+ */
+export interface ProviderHeaderLink {
+  /** Effective URL for the header link, or `undefined` for no link at all. */
+  website: string | undefined;
+  /** True when `website` came from a Radar default referral, not the static catalog. */
+  isReferralLink: boolean;
 }
 
-interface ProviderHeaderLinks {
-  officialUrl: string | undefined;
-  referral: (Omit<ProviderReferralLink, "termsUrl"> & { termsUrl: string | null }) | null;
-}
-
-export function resolveProviderHeaderLinks(
+/**
+ * Pure decision function for the provider-name link (D28 — referral links).
+ * Deliberately DB-free and Radar-module-free: it takes the already-resolved
+ * referral URL (or `undefined`/`null` when none applies) as a plain string
+ * so this file — and the providers dashboard that depends on it — never has
+ * to import `@/lib/radar` (which pulls in `better-sqlite3`, Node-only) to
+ * render. The caller (`ProviderDetailPageClient`) is the one place allowed
+ * to fetch the referral, via the local `/api/radar/referrals` route — same
+ * pattern the Radar dashboard page already uses for its own data.
+ *
+ * With `RADAR_ENABLED` off, or no cache, or no default referral for the
+ * provider, `referralUrl` is `null`/`undefined` and this returns the exact
+ * same `website` the catalog already provided — byte-identical to today's
+ * behavior.
+ */
+export function resolveProviderHeaderLink(
   staticWebsite: string | null | undefined,
-  staticReferral: ProviderReferralLink | null | undefined,
-  radarReferral: ProviderHeaderRadarReferral | null
-): ProviderHeaderLinks {
-  if (
-    radarReferral?.kind === "fixo" &&
-    radarReferral.isDefault &&
-    radarReferral.disclosure === "referral" &&
-    radarReferral.officialUrl
-  ) {
-    return {
-      officialUrl: radarReferral.officialUrl,
-      referral: {
-        url: radarReferral.url,
-        userBenefitKey: null,
-        termsUrl: radarReferral.termsUrl ?? null,
-      },
-    };
+  referralUrl: string | null | undefined
+): ProviderHeaderLink {
+  if (referralUrl) {
+    return { website: referralUrl, isReferralLink: true };
   }
-  return { officialUrl: staticWebsite ?? undefined, referral: staticReferral ?? null };
+  return { website: staticWebsite ?? undefined, isReferralLink: false };
 }
 
 export function resolveDashboardProviderInfo(
@@ -713,12 +707,8 @@ export interface ProviderPageData {
   expirations: any | null;
   blockedProviders: string[] | null;
   settings: any | null;
-  /**
-   * OpenRouter-sourced popularity/identity enrichment, still loading when the rest is
-   * returned: never part of the first-paint gate (see loadOpenRouterProviderStats). Resolves
-   * to an empty list if the sync hasn't run yet or the request failed; never rejects.
-   */
-  openRouterProviderStats: Promise<OpenRouterProviderStatsEntry[]>;
+  /** OpenRouter-sourced popularity/identity enrichment, keyed by provider slug. Empty if the sync hasn't run yet or the fetch failed. */
+  openRouterProviderStats: OpenRouterProviderStatsEntry[];
 }
 
 /** Mirrors ProviderPopularityEntry from src/lib/catalog/openrouterProviderStats.ts (kept local to avoid a server-only import from a client component). */
@@ -746,23 +736,6 @@ export interface OpenRouterProviderStatsEntry {
 // still guaranteeing the skeleton clears in bounded time.
 const PROVIDER_PAGE_FETCH_TIMEOUT_MS = 20_000;
 
-/** One time-bounded JSON read; an HTTP error, timeout, abort or network error is `null`. */
-async function fetchProviderPageJson(
-  url: string,
-  fetchImpl: typeof fetch,
-  timeoutMs: number,
-  init?: RequestInit
-): Promise<any | null> {
-  try {
-    const res = await fetchWithTimeout(url, { ...init, timeoutMs, fetchFn: fetchImpl });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    // Timeout/abort/network error → degrade to the default; never hang.
-    return null;
-  }
-}
-
 /**
  * Load the four data sources the providers dashboard renders from, each bounded
  * by an AbortSignal timeout and independently degrading to a default.
@@ -782,17 +755,25 @@ export async function loadProviderPageData(
   fetchImpl: typeof fetch = globalThis.fetch as typeof fetch,
   timeoutMs: number = PROVIDER_PAGE_FETCH_TIMEOUT_MS
 ): Promise<ProviderPageData> {
-  const safeJson = (url: string, init?: RequestInit) =>
-    fetchProviderPageJson(url, fetchImpl, timeoutMs, init);
+  const safeJson = async (url: string, init?: RequestInit): Promise<any | null> => {
+    try {
+      const res = await fetchWithTimeout(url, { ...init, timeoutMs, fetchFn: fetchImpl });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      // Timeout/abort/network error → degrade to the default; never hang.
+      return null;
+    }
+  };
 
-  // Started with the rest but deliberately NOT awaited: see loadOpenRouterProviderStats.
-  const openRouterProviderStats = loadOpenRouterProviderStats(fetchImpl, timeoutMs);
-  const [connectionsData, nodesData, expirationsData, settingsData] = await Promise.all([
-    safeJson("/api/providers"),
-    safeJson("/api/provider-nodes"),
-    safeJson("/api/providers/expiration"),
-    safeJson("/api/settings", { cache: "no-store" }),
-  ]);
+  const [connectionsData, nodesData, expirationsData, settingsData, openRouterStatsData] =
+    await Promise.all([
+      safeJson("/api/providers"),
+      safeJson("/api/provider-nodes"),
+      safeJson("/api/providers/expiration"),
+      safeJson("/api/settings", { cache: "no-store" }),
+      safeJson("/api/providers/openrouter-stats"),
+    ]);
 
   return {
     connections: Array.isArray(connectionsData?.connections) ? connectionsData.connections : [],
@@ -803,27 +784,8 @@ export async function loadProviderPageData(
       ? settingsData.blockedProviders
       : null,
     settings: settingsData ?? null,
-    openRouterProviderStats,
+    openRouterProviderStats: Array.isArray(openRouterStatsData?.data)
+      ? openRouterStatsData.data
+      : [],
   };
-}
-
-/**
- * OpenRouter-sourced popularity/identity enrichment for the provider cards (the usage-rank
- * chip and its tooltip). Empty if the sync has not run yet or the request failed.
- *
- * Loaded beside the first paint, never as part of it: the route answers from a 24h disk
- * cache, but with a cold, expired or unwritable cache it calls three openrouter.ai endpoints
- * (15s timeout each) before it responds, and the page used to keep its skeleton up for all of
- * that. The cards render without the chip and gain it when this resolves. Never rejects.
- */
-export async function loadOpenRouterProviderStats(
-  fetchImpl: typeof fetch = globalThis.fetch as typeof fetch,
-  timeoutMs: number = PROVIDER_PAGE_FETCH_TIMEOUT_MS
-): Promise<OpenRouterProviderStatsEntry[]> {
-  const stats = await fetchProviderPageJson(
-    "/api/providers/openrouter-stats",
-    fetchImpl,
-    timeoutMs
-  );
-  return Array.isArray(stats?.data) ? stats.data : [];
 }

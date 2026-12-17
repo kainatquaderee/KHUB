@@ -1,7 +1,7 @@
 {
   "common": {
     "error": "Erro: {message}",
-    "serverOffline": "Servidor OmniRoute offline. Inicie com: omniroute serve",
+    "serverOffline": "Servidor KHUB offline. Inicie com: omniroute serve",
     "authRequired": "Autenticação necessária. Configure OMNIROUTE_API_KEY ou execute: omniroute setup",
     "rateLimited": "Limite de requisições atingido. Tente novamente em {seconds}s.",
     "timeout": "Requisição expirou após {ms}ms.",
@@ -17,7 +17,7 @@
     "starHint": "★ OmniRoute é gratuito. Se ajudou, uma estrela ajuda outros a encontrá-lo: {url}"
   },
   "setup": {
-    "title": "Configuração do OmniRoute",
+    "title": "Configuração do KHUB",
     "passwordPrompt": "Senha de administrador",
     "providerPrompt": "Provedor padrão (deixe em branco para pular)",
     "done": "Configuração concluída",
@@ -32,7 +32,7 @@
     "opencode": "Instala e configura o plugin @omniroute/opencode-plugin incluído para o OpenCode"
   },
   "doctor": {
-    "title": "Diagnóstico do OmniRoute",
+    "title": "Diagnóstico do KHUB",
     "dbOk": "Banco de dados: OK ({path})",
     "dbMissing": "Banco de dados: não inicializado — execute `omniroute setup`",
     "portOk": "Porta {port}: disponível",
@@ -84,7 +84,7 @@
       "providerOpt": "Filtrar por nome do provedor",
       "header": "ID         Provedor       Nome                     Validade Status  Status Teste  Cooldown Até",
       "noData": "Nenhum dado de conexão de provedor disponível.",
-      "requiresServer": "providers status requer o servidor OmniRoute em execução."
+      "requiresServer": "providers status requer o servidor KHUB em execução."
     }
   },
   "keys": {
@@ -92,8 +92,8 @@
     "addDescription": "Adicionar ou atualizar uma chave de API para um provedor",
     "listDescription": "Listar todas as chaves de API configuradas",
     "removeDescription": "Remover uma chave de API de um provedor",
-    "regenerateDescription": "Regenerar uma chave de API do OmniRoute",
-    "revokeDescription": "Revogar uma chave de API do OmniRoute",
+    "regenerateDescription": "Regenerar uma chave de API do KHUB",
+    "revokeDescription": "Revogar uma chave de API do KHUB",
     "revealDescription": "Revelar o valor completo da chave (sem máscara)",
     "usageDescription": "Exibir uso recente de uma chave de API",
     "usageLimitOpt": "Número de requisições recentes",
@@ -227,7 +227,7 @@
     "noCombo": "Nenhum combo correspondente encontrado. Configure um com: omniroute combo create"
   },
   "chat": {
-    "description": "Enviar um prompt único ao OmniRoute",
+    "description": "Enviar um prompt único ao KHUB",
     "file": "Ler prompt de arquivo",
     "stdin": "Ler prompt da entrada padrão",
     "system": "Prompt de sistema",
@@ -246,8 +246,8 @@
     }
   },
   "serve": {
-    "description": "Iniciar o servidor OmniRoute (ação padrão)",
-    "starting": "Iniciando servidor OmniRoute na porta {port}...",
+    "description": "Iniciar o servidor KHUB (ação padrão)",
+    "starting": "Iniciando servidor KHUB na porta {port}...",
     "ready": "Pronto em http://localhost:{port}",
     "stopping": "Parando servidor (PID {pid})...",
     "stopped": "Servidor parado.",
@@ -267,7 +267,7 @@
   },
   "backup": {
     "title": "Backup",
-    "description": "Criar backup dos dados do OmniRoute",
+    "description": "Criar backup dos dados do KHUB",
     "creating": "Criando backup...",
     "done": "Backup salvo em {path}",
     "noFiles": "Nenhum arquivo para backup (banco não inicializado)",
@@ -279,7 +279,7 @@
     "noBackups": "Nenhum backup encontrado.",
     "notFound": "Backup não encontrado: {name}",
     "confirmRestore": "Substituir dados atuais pelo backup de {ts}?",
-    "createDescription": "Criar backup dos dados do OmniRoute",
+    "createDescription": "Criar backup dos dados do KHUB",
     "nameOpt": "Nome personalizado para o backup",
     "cloudOpt": "Fazer upload do backup para armazenamento na nuvem",
     "encryptOpt": "Criptografar backup com AES-256-GCM",
@@ -288,7 +288,6 @@
     "retentionOpt": "Manter apenas os últimos N backups",
     "passphrasePrompt": "Senha de criptografia: ",
     "noPassphrase": "Senha é obrigatória para backup criptografado.",
-    "restoreDecryptFailed": "O backup {name} não pôde ser descriptografado (senha incorreta ou arquivo danificado); nada foi alterado.",
     "cloudFailed": "Aviso: upload para nuvem falhou. Backup local foi salvo.",
     "cloudUploaded": "Backup enviado para nuvem: {url}",
     "auto": {
@@ -301,7 +300,8 @@
       "hint": "  O agendamento é lido pelo omniroute serve ao iniciar.",
       "disabled": "Backup automático desativado.",
       "notConfigured": "Nenhum agendamento de backup configurado."
-    }
+    },
+    "restoreDecryptFailed": "O backup {name} não pôde ser descriptografado (senha incorreta ou arquivo danificado); nada foi alterado."
   },
   "health": {
     "description": "Verificar saúde do servidor e status dos componentes",
@@ -324,7 +324,7 @@
     "clearFailed": "Falha ao limpar cache."
   },
   "redis": {
-    "description": "Iniciar um contêiner Redis local com um clique (Podman ou Docker) para cache e rastreamento de cotas do OmniRoute"
+    "description": "Iniciar um contêiner Redis local com um clique (Podman ou Docker) para cache e rastreamento de cotas do KHUB"
   },
   "test": {
     "description": "Testar conexão com um provedor",
@@ -422,7 +422,7 @@
     }
   },
   "policy": {
-    "description": "Gerenciar políticas de autorização do OmniRoute",
+    "description": "Gerenciar políticas de autorização do KHUB",
     "list": {
       "description": "Listar políticas",
       "kind": "Filtrar por tipo (allow|deny|rate-limit|cost-cap)",
@@ -459,7 +459,7 @@
     }
   },
   "compression": {
-    "description": "Configurar e inspecionar o pipeline de compressão do OmniRoute",
+    "description": "Configurar e inspecionar o pipeline de compressão do KHUB",
     "status": {
       "description": "Exibir status atual de compressão e configurações"
     },
@@ -513,18 +513,18 @@
     "confirmRotate": "Rotacionar túnel {type}? (uma nova URL será gerada)"
   },
   "stop": {
-    "description": "Parar o servidor OmniRoute",
+    "description": "Parar o servidor KHUB",
     "stopping": "Parando servidor (PID {pid})...",
     "stopped": "Servidor parado.",
     "notRunning": "Nenhum servidor está em execução.",
     "portFallback": "Arquivo PID não encontrado, tentando parar pela porta..."
   },
   "restart": {
-    "description": "Reiniciar o servidor OmniRoute",
-    "restarting": "Reiniciando servidor OmniRoute..."
+    "description": "Reiniciar o servidor KHUB",
+    "restarting": "Reiniciando servidor KHUB..."
   },
   "dashboard": {
-    "description": "Abrir o painel OmniRoute no navegador",
+    "description": "Abrir o painel KHUB no navegador",
     "opening": "Abrindo painel em {url}",
     "urlOnly": "Exibir URL do painel sem abrir o navegador",
     "tui": "Abrir painel TUI interativo (terminal UI, 7 abas)"
@@ -564,7 +564,7 @@
     }
   },
   "skills": {
-    "description": "Gerenciar skills do OmniRoute (sandbox, builtin, custom, hybrid, skillssh)",
+    "description": "Gerenciar skills do KHUB (sandbox, builtin, custom, hybrid, skillssh)",
     "list": {
       "description": "Listar skills instaladas",
       "type": "Filtrar por tipo (sandbox|custom|builtin|hybrid|skillssh)",
@@ -637,7 +637,7 @@
     }
   },
   "memory": {
-    "description": "Gerenciar memória conversacional do OmniRoute (FTS5 + vetorial)",
+    "description": "Gerenciar memória conversacional do KHUB (FTS5 + vetorial)",
     "search": {
       "description": "Buscar entradas de memória por query semântica",
       "type": "Filtrar por tipo (user|feedback|project|reference)",
@@ -795,7 +795,7 @@
     }
   },
   "webhooks": {
-    "description": "Gerenciar webhooks do OmniRoute",
+    "description": "Gerenciar webhooks do KHUB",
     "events": {
       "description": "Listar todos os tipos de evento disponíveis para webhooks"
     },
@@ -827,14 +827,14 @@
     }
   },
   "program": {
-    "description": "OmniRoute — Roteador de IA com Fallback Automático",
+    "description": "KHUB — Roteador de IA com Fallback Automático",
     "version": "Exibir versão e sair",
     "output": "Formato de saída (table, json, jsonl, csv)",
     "quiet": "Suprimir saída não essencial",
     "no_color": "Desativar saída colorida",
     "timeout": "Timeout de requisições HTTP em milissegundos",
-    "api_key": "Chave de API para o servidor OmniRoute",
-    "base_url": "URL base do servidor OmniRoute",
+    "api_key": "Chave de API para o servidor KHUB",
+    "base_url": "URL base do servidor KHUB",
     "context": "Contexto/perfil do servidor a usar neste comando",
     "lang": "Definir idioma de exibição do CLI (substitui OMNIROUTE_LANG)"
   },
@@ -1110,7 +1110,7 @@
     }
   },
   "openapi": {
-    "description": "Acessar e testar o spec OpenAPI do OmniRoute",
+    "description": "Acessar e testar o spec OpenAPI do KHUB",
     "dump": {
       "description": "Exportar spec OpenAPI para stdout ou arquivo",
       "format": "Formato de saída: yaml|json (padrão: yaml)",
@@ -1180,7 +1180,7 @@
     }
   },
   "open": {
-    "description": "Abrir uma página específica do dashboard OmniRoute no navegador",
+    "description": "Abrir uma página específica do dashboard KHUB no navegador",
     "url": "Apenas imprime a URL, sem abrir o navegador"
   },
   "telemetry": {
@@ -1197,7 +1197,7 @@
     }
   },
   "sync": {
-    "description": "Sincronizar configuração entre instâncias OmniRoute",
+    "description": "Sincronizar configuração entre instâncias KHUB",
     "push": {
       "description": "Executar uma sincronização com a cloud agora (a sincronização com a cloud precisa estar ativada)"
     },
@@ -1256,7 +1256,7 @@
     "filter": "Filtrar por nível (error,warn,info) — separados por vírgula",
     "lines": "Número de linhas a buscar",
     "timeout": "Timeout de conexão em ms",
-    "baseUrl": "URL base da API do OmniRoute",
+    "baseUrl": "URL base da API do KHUB",
     "requestId": "Filtrar por ID do request",
     "apiKey": "Filtrar por chave de API",
     "combo": "Filtrar por nome do combo",
@@ -1272,10 +1272,10 @@
     "description": "Controlar o ícone na bandeja do sistema",
     "show": "Mostrar o ícone na bandeja (se o servidor estiver rodando com --tray)",
     "hide": "Ocultar o ícone na bandeja",
-    "quit": "Encerrar OmniRoute via bandeja"
+    "quit": "Encerrar KHUB via bandeja"
   },
   "autostart": {
-    "description": "Gerenciar inicialização automática do OmniRoute no login",
+    "description": "Gerenciar inicialização automática do KHUB no login",
     "enable": "Habilitar inicialização automática no login",
     "disable": "Desabilitar inicialização automática no login",
     "toggle": "Alternar inicialização automática no login",
@@ -1307,21 +1307,21 @@
     "scaffold": "Gerar boilerplate de novo plugin"
   },
   "launch": {
-    "description": "Inicie uma ferramenta de programação com IA apontada para o OmniRoute: omniroute launch <tool> (Claude Code quando nenhuma ferramenta for especificada)",
+    "description": "Inicie uma ferramenta de programação com IA apontada para o KHUB: omniroute launch <tool> (Claude Code quando nenhuma ferramenta for especificada)",
     "token": "Token que o cliente Claude deve enviar (ANTHROPIC_AUTH_TOKEN)",
-    "notRunning": "OmniRoute não está acessível em {port}. Inicie com 'omniroute serve'.",
+    "notRunning": "KHUB não está acessível em {port}. Inicie com 'omniroute serve'.",
     "notFound": "O CLI 'claude' não foi encontrado no PATH.",
     "toolsHelp": "Inicie uma ferramenta de codificação (inicia automaticamente o gateway, lista de modelos de seus provedores conectados): omniroute launch <tool> [options] [-- toolArgs...] omniroute launch --list list ferramentas iniciáveis omniroute launch <tool> --help opções para um lançamento de ferramenta (--model, --all-models, ...) Sem um nome de ferramenta, o lançamento inicia o Claude Code com as opções acima (obsoleto).",
     "gatewayDescription": "Inspecione ou controle o gateway que iniciou a inicialização do omniroute"
   },
   "run": {
-    "description": "Inicia um alvo de CLI compatível pelo OmniRoute"
+    "description": "Inicia um alvo de CLI compatível pelo KHUB"
   },
   "setupClaude": {
-    "description": "Gera profiles do Claude Code em ~/.claude/profiles a partir do catálogo de modelos do OmniRoute"
+    "description": "Gera profiles do Claude Code em ~/.claude/profiles a partir do catálogo de modelos do KHUB"
   },
   "connect": {
-    "description": "Conecta a um servidor OmniRoute remoto e entra no modo remoto"
+    "description": "Conecta a um servidor KHUB remoto e entra no modo remoto"
   },
   "tokens": {
     "description": "Gerencia tokens de acesso CLI com escopo (modo remoto)"
@@ -1330,10 +1330,10 @@
     "description": "Escolhe um provedor+modelo do servidor ativo e configura uma CLI local compatível"
   },
   "launchCodex": {
-    "description": "Inicia o Codex CLI apontando para o OmniRoute (local ou VPS remoto)"
+    "description": "Inicia o Codex CLI apontando para o KHUB (local ou VPS remoto)"
   },
   "setupCodex": {
-    "description": "Gera os arquivos de perfil ~/.codex a partir do catálogo de modelos ao vivo do OmniRoute"
+    "description": "Gera os arquivos de perfil ~/.codex a partir do catálogo de modelos ao vivo do KHUB"
   },
   "packs": {
     "description": "Gerencia packs opcionais de runtime (ML / automação de navegador)",
@@ -1346,7 +1346,7 @@
     "errUnknown": "pack desconhecido: {name}",
     "errNoIndex": "índice de packs não encontrado; passe --source <dir> com o payload do pack (instaladores desktop o embarcam ao lado do app)",
     "installed": "pack \"{name}\" instalado e verificado em {dir}",
-    "restartHint": "reinicie o servidor OmniRoute (ou o app desktop) para o runtime reconhecer o pack",
+    "restartHint": "reinicie o servidor KHUB (ou o app desktop) para o runtime reconhecer o pack",
     "removed": "pack \"{name}\" removido",
     "notInstalled": "o pack \"{name}\" não estava instalado",
     "verifyOk": "todos os packs instalados verificados",

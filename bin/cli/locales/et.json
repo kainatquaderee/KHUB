@@ -1,7 +1,7 @@
 {
   "common": {
     "error": "Viga: {message}",
-    "serverOffline": "OmniRoute server on offline. Käivita see käsuga: omniroute serve",
+    "serverOffline": "KHUB server on offline. Käivita see käsuga: omniroute serve",
     "authRequired": "Autentimine on nõutav. Määra OMNIROUTE_API_KEY või käivita: omniroute setup",
     "rateLimited": "Kiiruspiirang on ületatud. Proovi uuesti {seconds}s pärast.",
     "timeout": "Päring aegus {ms}ms pärast.",
@@ -17,7 +17,7 @@
     "starHint": "★ OmniRoute on tasuta. Kui see aitas, aitab täht teistel seda leida: {url}"
   },
   "setup": {
-    "title": "OmniRoute seadistus",
+    "title": "KHUB seadistus",
     "passwordPrompt": "Administraatori parool",
     "providerPrompt": "Vaikepakkuja (jäta tühjaks, et vahele jätta)",
     "done": "Seadistamine on lõpetatud",
@@ -32,7 +32,7 @@
     "opencode": "Installi ja seadista OpenCode'i jaoks kaasas olev @omniroute/opencode-plugin"
   },
   "doctor": {
-    "title": "OmniRoute'i diagnostika",
+    "title": "KHUB'i diagnostika",
     "dbOk": "Andmebaas: korras ({path})",
     "dbMissing": "Andmebaas: pole lähtestatud — käivita `omniroute setup`",
     "portOk": "Port {port}: saadaval",
@@ -84,7 +84,7 @@
       "providerOpt": "Filtreeri pakkuja nime järgi",
       "header": "ID         Pakkuja       Nimi                     Kehtivuse olek  Testi olek  Jahtumisperiood kuni",
       "noData": "Pakkuja ühenduse andmed puuduvad.",
-      "requiresServer": "providers status eeldab, et OmniRoute server töötab."
+      "requiresServer": "providers status eeldab, et KHUB server töötab."
     }
   },
   "keys": {
@@ -92,8 +92,8 @@
     "addDescription": "Lisa või värskenda pakkuja API-võtit",
     "listDescription": "Loetle kõik konfigureeritud API-võtmed",
     "removeDescription": "Eemalda pakkuja API-võti",
-    "regenerateDescription": "Genereeri OmniRoute API-võti uuesti",
-    "revokeDescription": "Tühista OmniRoute API-võti",
+    "regenerateDescription": "Genereeri KHUB API-võti uuesti",
+    "revokeDescription": "Tühista KHUB API-võti",
     "revealDescription": "Näita API-võtme peidetut väärtust",
     "usageDescription": "Kuva API-võtme viimatine kasutus",
     "usageLimitOpt": "Viimaste päringute arv",
@@ -227,7 +227,7 @@
     "noCombo": "Sobivat kombot ei leitud. Loo see käsuga: omniroute combo create"
   },
   "chat": {
-    "description": "Saada OmniRoute'ile ühekordne vestlusteade",
+    "description": "Saada KHUB'ile ühekordne vestlusteade",
     "file": "Loe vestlusteade failist",
     "stdin": "Loe vestlusteade stdin-ist",
     "system": "Süsteemi vestlusteade",
@@ -246,8 +246,8 @@
     }
   },
   "serve": {
-    "description": "Käivita OmniRoute'i server (vaiketoiming)",
-    "starting": "OmniRoute'i serveri käivitamine pordil {port}...",
+    "description": "Käivita KHUB'i server (vaiketoiming)",
+    "starting": "KHUB'i serveri käivitamine pordil {port}...",
     "ready": "Valmis aadressil http://localhost:{port}",
     "stopping": "Serveri peatamine (PID {pid})...",
     "stopped": "Server on peatatud.",
@@ -267,7 +267,7 @@
   },
   "backup": {
     "title": "Varukoopia",
-    "description": "Loo OmniRoute andmete varukoopia",
+    "description": "Loo KHUB andmete varukoopia",
     "creating": "Varukoopia loomine...",
     "done": "Varukoopia salvestatud asukohta {path}",
     "noFiles": "Varundamiseks ei leitud faile (andmebaas ei ole initsialiseeritud)",
@@ -279,7 +279,7 @@
     "noBackups": "Varukoopiaid ei leitud.",
     "notFound": "Varukoopiat ei leitud: {name}",
     "confirmRestore": "Kirjutada praegused andmed üle varukoopiaga ajast {ts}?",
-    "createDescription": "Loo OmniRoute andmete varukoopia",
+    "createDescription": "Loo KHUB andmete varukoopia",
     "nameOpt": "Kohandatud varukoopia nimi",
     "cloudOpt": "Laadi varukoopia pilvesalvestusse",
     "encryptOpt": "Krüpteeri varukoopia AES-256-GCM-iga",
@@ -288,7 +288,6 @@
     "retentionOpt": "Säilita ainult viimased N varukoopiat",
     "passphrasePrompt": "Krüpteerimise salafraas:",
     "noPassphrase": "Krüpteeritud varukoopia jaoks on vajalik salafraas.",
-    "restoreDecryptFailed": "Varukoopiat {name} ei saanud dekrüpteerida (vale parool või kahjustatud fail); midagi ei muudetud.",
     "cloudFailed": "Hoiatus: pilvesalvestusse üleslaadimine ebaõnnestus. Kohalik varukoopia salvestati.",
     "cloudUploaded": "Pilve varukoopia üles laaditud: {url}",
     "auto": {
@@ -301,7 +300,8 @@
       "hint": "Ajakava loetakse käivitamisel omniroute serve käsu poolt.",
       "disabled": "Automaatne varundamine on keelatud.",
       "notConfigured": "Varundamise ajakava ei ole seadistatud."
-    }
+    },
+    "restoreDecryptFailed": "Varukoopiat {name} ei saanud dekrüpteerida (vale parool või kahjustatud fail); midagi ei muudetud."
   },
   "health": {
     "description": "Kontrolli serveri tervist ja komponentide olekut",
@@ -324,7 +324,7 @@
     "clearFailed": "Vahemälu tühjendamine ebaõnnestus."
   },
   "redis": {
-    "description": "Käivita ühe klikiga kohalik Redis konteiner (Podman või Docker) OmniRoute'i vahemälu ja kvoodi jälgimise jaoks"
+    "description": "Käivita ühe klikiga kohalik Redis konteiner (Podman või Docker) KHUB'i vahemälu ja kvoodi jälgimise jaoks"
   },
   "test": {
     "description": "Testi teenusepakkuja ühendust",
@@ -422,7 +422,7 @@
     }
   },
   "policy": {
-    "description": "Halda OmniRoute'i autoriseerimispoliitikaid",
+    "description": "Halda KHUB'i autoriseerimispoliitikaid",
     "list": {
       "description": "Kuva poliitikad",
       "kind": "Filtreeri liigi järgi (allow|deny|rate-limit|cost-cap)",
@@ -459,7 +459,7 @@
     }
   },
   "compression": {
-    "description": "Konfigureeri ja kontrolli OmniRoute'i tihenduskonveierit",
+    "description": "Konfigureeri ja kontrolli KHUB'i tihenduskonveierit",
     "status": {
       "description": "Kuva praegune tihenduse olek ja seaded"
     },
@@ -513,18 +513,18 @@
     "confirmRotate": "Vaheta tunneli {type} URL? (genereeritakse uus URL)"
   },
   "stop": {
-    "description": "Peata OmniRoute server",
+    "description": "Peata KHUB server",
     "stopping": "Serveri peatamine (PID {pid})...",
     "stopped": "Server on peatatud.",
     "notRunning": "Ühtegi serverit ei töötle.",
     "portFallback": "PID-faili ei leitud, proovitakse peatada pordi järgi..."
   },
   "restart": {
-    "description": "Taaskäivita OmniRoute server",
-    "restarting": "OmniRoute serveri taaskäivitamine..."
+    "description": "Taaskäivita KHUB server",
+    "restarting": "KHUB serveri taaskäivitamine..."
   },
   "dashboard": {
-    "description": "Ava OmniRoute'i töölaud brauseris",
+    "description": "Ava KHUB'i töölaud brauseris",
     "opening": "Töölaua avamine aadressil {url}",
     "urlOnly": "Prindi töölaua URL brauserit avamata",
     "tui": "Ava interaktiivne TUI töölaud (terminali kasutajaliides, 7 vahekaarti)"
@@ -564,7 +564,7 @@
     }
   },
   "skills": {
-    "description": "Halda OmniRoute'i oskusi (sandbox, sisseehitatud, kohandatud, hübriid, skillssh)",
+    "description": "Halda KHUB'i oskusi (sandbox, sisseehitatud, kohandatud, hübriid, skillssh)",
     "list": {
       "description": "Loetle installitud oskused",
       "type": "Filtreeri tüübi alusel (sandbox|custom|builtin|hybrid|skillssh)",
@@ -637,7 +637,7 @@
     }
   },
   "memory": {
-    "description": "Halda OmniRoute'i vestlusmälu (FTS5 + vektor)",
+    "description": "Halda KHUB'i vestlusmälu (FTS5 + vektor)",
     "search": {
       "description": "Otsi mälukirjeid semantilise päringu järgi",
       "type": "Filtreeri mälu tüübi järgi (user|feedback|project|reference)",
@@ -795,7 +795,7 @@
     }
   },
   "webhooks": {
-    "description": "Halda OmniRoute veebihaake",
+    "description": "Halda KHUB veebihaake",
     "events": {
       "description": "Kuva kõikide saadaolevate veebihaagi sündmuste tüüpide loend"
     },
@@ -827,14 +827,14 @@
     }
   },
   "program": {
-    "description": "OmniRoute — nutikas AI ruuter automaatse tõrketaluvusega",
+    "description": "KHUB — nutikas AI ruuter automaatse tõrketaluvusega",
     "version": "Prindi versioon ja väljume",
     "output": "Väljundvorming (table, json, jsonl, csv)",
     "quiet": "Peida ebaolulised väljundid",
     "no_color": "Keela värviline väljund",
     "timeout": "HTTP päringu ajalõpp millisekundites",
-    "api_key": "OmniRoute serveri API võti",
-    "base_url": "OmniRoute serveri baas-URL",
+    "api_key": "KHUB serveri API võti",
+    "base_url": "KHUB serveri baas-URL",
     "context": "Selle käsu jaoks kasutatav serveri kontekst/profiil",
     "lang": "Määra CLI kuvamiskeel (tühistab OMNIROUTE_LANG)"
   },
@@ -1110,7 +1110,7 @@
     }
   },
   "openapi": {
-    "description": "OmniRoute OpenAPI spetsifikatsiooni vaatamine ja testimine",
+    "description": "KHUB OpenAPI spetsifikatsiooni vaatamine ja testimine",
     "dump": {
       "description": "OpenAPI spetsifikatsiooni väljastamine standardväljundisse või faili",
       "format": "Väljundvorming: yaml|json (vaikimisi: yaml)",
@@ -1180,7 +1180,7 @@
     }
   },
   "open": {
-    "description": "Ava veebibrauseris konkreetne OmniRoute juhtpaneeli leht",
+    "description": "Ava veebibrauseris konkreetne KHUB juhtpaneeli leht",
     "url": "Kuva ainult URL, ära ava brauserit"
   },
   "telemetry": {
@@ -1197,7 +1197,7 @@
     }
   },
   "sync": {
-    "description": "Sünkroonib seadeid OmniRoute'i eksemplaride vahel",
+    "description": "Sünkroonib seadeid KHUB'i eksemplaride vahel",
     "push": {
       "description": "Saada seaded pilve või kaugeksemplari"
     },
@@ -1256,7 +1256,7 @@
     "filter": "Filtreeri tasemete järgi (error,warn,info) — komadega eraldatud",
     "lines": "Toodavate ridade arv",
     "timeout": "Ühenduse aegumine millisekundites",
-    "baseUrl": "OmniRoute API baas-URL",
+    "baseUrl": "KHUB API baas-URL",
     "requestId": "Filtreeri päringu ID järgi",
     "apiKey": "Filtreeri API võtme järgi",
     "combo": "Filtreeri combo nime järgi",
@@ -1272,10 +1272,10 @@
     "description": "Juhi süsteemisalve ikooni",
     "show": "Näita süsteemisalve ikooni (kui server töötab lipuga --tray)",
     "hide": "Peida süsteemisalve ikoon",
-    "quit": "Sulge OmniRoute süsteemisalve kaudu"
+    "quit": "Sulge KHUB süsteemisalve kaudu"
   },
   "autostart": {
-    "description": "Halda OmniRoute automaatkäivitust arvuti käivitumisel (Linux: systemd kasutajateenus)",
+    "description": "Halda KHUB automaatkäivitust arvuti käivitumisel (Linux: systemd kasutajateenus)",
     "enable": "Luba automaatkäivitus arvuti käivitumisel",
     "disable": "Keela automaatkäivitus arvuti käivitumisel",
     "toggle": "Lülita automaatkäivitus arvuti käivitumisel sisse/välja",
@@ -1307,21 +1307,21 @@
     "scaffold": "Loo uue plugina põhistruktuur"
   },
   "launch": {
-    "description": "Käivita OmniRoute'ile suunatud AI-kodeerimistööriist: omniroute launch <tool> (Claude Code, kui tööriista pole nimetatud)",
+    "description": "Käivita KHUB'ile suunatud AI-kodeerimistööriist: omniroute launch <tool> (Claude Code, kui tööriista pole nimetatud)",
     "token": "Token, mille Claude klient peaks saatma (ANTHROPIC_AUTH_TOKEN)",
-    "notRunning": "OmniRoute ei ole aadressil {port} kättesaadav. Käivita see käsuga 'omniroute serve'.",
+    "notRunning": "KHUB ei ole aadressil {port} kättesaadav. Käivita see käsuga 'omniroute serve'.",
     "notFound": "'claude' CLI-d ei leitud PATH-ist.",
     "toolsHelp": "Käivitage kodeerimistööriist (käivitab automaatselt lüüsi, mudeliloendi teie ühendatud pakkujatelt): omniroute'i käivitamine <tool> [suvandid] [-- toolArgs...] omniroute'i käivitamine --list loend käivitatavad tööriistad omniroute'i käivitamine <tool> --help suvandid tööriista käivitamiseks (--model, --all-models valikud ülaltoodud tööriistaga, käivitamine ülaltoodud tööriistaga, ...) (aegunud).",
     "gatewayDescription": "Kontrollige või kontrollige lüüsi, mille omniroute'i käivitamine algas"
   },
   "run": {
-    "description": "Käivita toetatud CLI sihtmärk OmniRoute'i kaudu"
+    "description": "Käivita toetatud CLI sihtmärk KHUB'i kaudu"
   },
   "setupClaude": {
-    "description": "Genereeri ~/.claude/profiles Claude Code profiilid OmniRoute'i mudelikataloogist"
+    "description": "Genereeri ~/.claude/profiles Claude Code profiilid KHUB'i mudelikataloogist"
   },
   "connect": {
-    "description": "Ühendu kaugserveriga OmniRoute ja lülitu kaugrežiimi"
+    "description": "Ühendu kaugserveriga KHUB ja lülitu kaugrežiimi"
   },
   "tokens": {
     "description": "Halda ulatusega CLI juurdepääsutokeneid (kaugrežiim)"
@@ -1330,10 +1330,10 @@
     "description": "Vali pakkuja+mudel aktiivselt serverilt ja konfigureeri toetatud kohalik CLI"
   },
   "launchCodex": {
-    "description": "Käivita Codex CLI, mis on suunatud OmniRoute'ile (kohalik või kaug-VPS)"
+    "description": "Käivita Codex CLI, mis on suunatud KHUB'ile (kohalik või kaug-VPS)"
   },
   "setupCodex": {
-    "description": "Genereeri ~/.codex profiilifailid OmniRoute'i reaalajas mudelikataloogist"
+    "description": "Genereeri ~/.codex profiilifailid KHUB'i reaalajas mudelikataloogist"
   },
   "packs": {
     "description": "Halda valikulisi käitusaja pakke (ML / brauseri automatiseerimine)",
@@ -1346,7 +1346,7 @@
     "errUnknown": "tundmatu pakk: {name}",
     "errNoIndex": "pakkide indeksit ei leitud; edasta --source <kataloog>, mis sisaldab paki sisu (töölauapaketid sisaldavad seda rakenduse kõrval)",
     "installed": "pakk \"{name}\" on installitud ja kontrollitud asukohas {dir}",
-    "restartHint": "taaskäivita OmniRoute server (või töölauarakendus), et käitusaeg paki üles korjaks",
+    "restartHint": "taaskäivita KHUB server (või töölauarakendus), et käitusaeg paki üles korjaks",
     "removed": "pakk \"{name}\" on eemaldatud",
     "notInstalled": "pakki \"{name}\" ei olnud installitud",
     "verifyOk": "kõik installitud pakid on kontrollitud",

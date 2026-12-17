@@ -2,42 +2,25 @@
 
 import Icon from "@/shared/components/Icon";
 
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { brandTintVars } from "@omniroute/ui-kit/brand-tint";
 
-import {
-  CODEX_ULTRAFAST_LABEL,
-  CODEX_ULTRAFAST_MODEL_LABEL,
-} from "@/lib/providers/codexServiceTierModels";
-import type { CodexServiceTier } from "@/lib/providers/requestDefaults";
 import { Badge, Button, Card, Modal, Toggle } from "@/shared/components";
 import ProviderTestSlideOver from "@/shared/components/ProviderTestSlideOver";
 import ProviderIcon from "@/shared/components/ProviderIcon";
-import { flowColorAlpha } from "@/shared/components/flow/edgeStyles";
 import {
   isAnthropicCompatibleProvider,
   isClaudeCodeCompatibleProvider,
   isOpenAICompatibleProvider,
 } from "@/shared/constants/providers";
-import { getCompatibleProviderIcon } from "@/shared/utils/compatibleProviderIcon";
 
 import { useDevinAgenticAuthStatus } from "../hooks/useDevinAgenticAuthStatus";
 import { CategoryDot } from "./CategoryDot";
-import {
-  CHEAPERINFERENCE_BRAND_COLOR,
-  KIMI_BRAND_COLOR,
-  SPONSOR_BRAND_COLORS,
-  isCheaperInferenceProviderId,
-  isKimiPartnerProviderId,
-} from "../featuredProviders";
 import { useOpenRouterProviderStat } from "../context/openRouterProviderStatsContext";
-import type { ProviderRoutingSkip } from "../hooks/useProviderRoutingSkips";
-import ProviderRoutingWarning from "./ProviderRoutingWarning";
 
 interface ProviderStats {
   total?: number;
@@ -52,10 +35,13 @@ interface ProviderStats {
   warningLastFailureRelative?: string | null;
   errorCode?: string | null;
   errorTime?: string | null;
+  /** Healthy accounts per the Cooldown Manager (healthy = total − limited). */
+  healthy?: number;
+  /** True when this provider's healthy count is at/below the configured threshold. */
+  attentionNeeded?: boolean;
   allDisabled?: boolean;
   expiryStatus?: "expired" | "expiring_soon" | string | null;
-  codexServiceTier?: CodexServiceTier | null;
-  routingSkips?: ProviderRoutingSkip[];
+  codexServiceTier?: "default" | "priority" | "flex" | null;
 }
 
 const KIND_LABEL_KEYS: Record<string, { key: string; fallback: string }> = {
@@ -95,12 +81,7 @@ interface ProviderCardProps {
     /** Which risk copy variant to show in the details dialog (#10261). Falls back
      * to "oauth" when absent — mirrors `ProviderModalsPanel`'s default. */
     riskNoticeVariant?:
-      | "oauth"
-      | "webCookie"
-      | "deprecated"
-      | "embedded-service"
-      | "official-client-only"
-      | "unofficial-service";
+      "oauth" | "webCookie" | "deprecated" | "embedded-service" | "official-client-only";
     /** Declared service kinds — "llm" enables the inline Test button */
     serviceKinds?: string[];
     /** Optional operator-supplied remote icon URL (#2166) for compatible provider nodes. */
@@ -117,10 +98,6 @@ interface ProviderCardProps {
 // Category identity dots (a legend shared with ProviderSummaryCard and the page's section
 // headers) come from the kit chart tokens via providerCategoryPalette.ts (KEA-7886, P8). Only
 // these auth types get their own dot; anything else keeps the API-key dot, as before.
-// Sponsor chips are kit badges in the sponsor's own tint (the kit has no brand tone).
-const SPONSOR_CHIP_CLASS =
-  "ci-brand-tint border border-[var(--ci-brand-border)] bg-[var(--ci-brand-subtle)] uppercase text-[var(--ci-brand-ink)]";
-
 const CARD_DOT_CATEGORIES = new Set([
   "free",
   "no-auth",
@@ -155,38 +132,6 @@ function providerText(
     );
   }
   return fallback;
-}
-
-function renderCodexServiceTierChip(
-  providerId: string,
-  tier: CodexServiceTier | null | undefined,
-  t: ProviderMessageTranslator
-): ReactNode {
-  const codexServiceTierLabel =
-    tier === "ultrafast"
-      ? CODEX_ULTRAFAST_LABEL
-      : tier === "flex"
-        ? providerText(t, "codexTierFlexLabel", "Flex")
-        : providerText(t, "codexTierFastLabel", "Fast");
-  return providerId === "codex" && tier && tier !== "default" ? (
-    <Badge
-      key="codex-service-tier"
-      variant="info"
-      tone={tier === "flex" ? "chart-2" : undefined}
-      size="sm"
-      icon={<Icon name={tier === "flex" ? "speed" : "bolt"} size={12} />}
-      className="uppercase"
-      title={
-        tier === "ultrafast"
-          ? CODEX_ULTRAFAST_MODEL_LABEL
-          : providerText(t, "codexServiceTierActive", "Codex {tier} service tier is active", {
-              tier: codexServiceTierLabel,
-            })
-      }
-    >
-      {codexServiceTierLabel}
-    </Badge>
-  ) : null;
 }
 
 interface WarningBadgeDetails {
@@ -250,7 +195,7 @@ function WarningBadge({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") activate(e);
       }}
-      className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
     >
       <Badge variant="warning" size="sm" icon="warning">
         {t("warningCount", { count })}
@@ -267,7 +212,8 @@ function getStatusDisplay(
   t: ReturnType<typeof useTranslations>,
   afterConnected?: ReactNode,
   warningDetails?: WarningBadgeDetails,
-  runtimeConnected = false
+  runtimeConnected = false,
+  attentionNeeded = false
 ) {
   const parts: ReactNode[] = [];
   const displayedConnected = connected + (runtimeConnected && connected === 0 ? 1 : 0);
@@ -297,6 +243,13 @@ function getStatusDisplay(
     parts.push(
       <Badge key="error" variant="error" size="sm" dot>
         {errText}
+      </Badge>
+    );
+  }
+  if (attentionNeeded) {
+    parts.push(
+      <Badge key="attention" variant="warning" size="sm" icon="notification_important">
+        {t("attention.badge")}
       </Badge>
     );
   }
@@ -391,50 +344,30 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
   const isCompatible = isOpenAICompatibleProvider(providerId);
   const isCcCompatible = isClaudeCodeCompatibleProvider(providerId);
   const isAnthropicCompatible = isAnthropicCompatibleProvider(providerId) && !isCcCompatible;
-  // Open Source Friend highlights (Kimi 2026-07, Cheaper Inference 2026-07): UI-only
-  // accents, see featuredProviders.ts — never affect routing/fallback order.
-  const isKimiPartner = isKimiPartnerProviderId(provider.id || providerId);
-  const isCheaperInferencePartner = isCheaperInferenceProviderId(provider.id || providerId);
-  const isSponsorPartner = isKimiPartner || isCheaperInferencePartner;
-  const sponsorBrand = SPONSOR_BRAND_COLORS[provider.id || providerId];
   const openRouterStat = useOpenRouterProviderStat(provider.id || providerId);
-  const codexServiceTierChip = renderCodexServiceTierChip(providerId, stats.codexServiceTier, t);
-
-  // Kimi (Moonshot AI) official-partnership badge.
-  const kimiOfficialSupporterChip = isKimiPartner ? (
-    <Badge
-      key="kimi-official-supporter"
-      size="sm"
-      icon={<Icon name="verified" size={12} />}
-      className={SPONSOR_CHIP_CLASS}
-      style={brandTintVars(KIMI_BRAND_COLOR) as CSSProperties}
-      title={providerText(
-        t,
-        "kimiOfficialSupporterTooltip",
-        "Kimi (Moonshot AI) is OmniRoute's founding Open Source Friend"
-      )}
-    >
-      {providerText(t, "kimiOfficialSupporterBadge", "Founding Friend")}
-    </Badge>
-  ) : null;
-
-  // Cheaper Inference Open Source Friend badge.
-  const cheaperInferenceSupporterChip = isCheaperInferencePartner ? (
-    <Badge
-      key="cheaperinference-supporter"
-      size="sm"
-      icon={<Icon name="verified" size={12} />}
-      className={SPONSOR_CHIP_CLASS}
-      style={brandTintVars(CHEAPERINFERENCE_BRAND_COLOR) as CSSProperties}
-      title={providerText(
-        t,
-        "cheaperInferenceSupporterTooltip",
-        "Cheaper Inference backs OmniRoute as an Open Source Friend"
-      )}
-    >
-      {providerText(t, "cheaperInferenceSupporterBadge", "Open Source Friend")}
-    </Badge>
-  ) : null;
+  const codexServiceTierLabel =
+    stats.codexServiceTier === "flex"
+      ? providerText(t, "codexTierFlexLabel", "Flex")
+      : providerText(t, "codexTierFastLabel", "Fast");
+  const codexServiceTierChip =
+    providerId === "codex" && stats.codexServiceTier && stats.codexServiceTier !== "default" ? (
+      <span
+        key="codex-service-tier"
+        className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0 text-[9px] font-semibold uppercase tracking-wide ${
+          stats.codexServiceTier === "flex" ? "bg-chart-2/10 text-chart-2" : "bg-info/10 text-info"
+        }`}
+        title={providerText(t, "codexServiceTierActive", "Codex {tier} service tier is active", {
+          tier: codexServiceTierLabel,
+        })}
+      >
+        <Icon
+          name={stats.codexServiceTier === "flex" ? "speed" : "bolt"}
+          size={10}
+          className="leading-none"
+        />
+        {codexServiceTierLabel}
+      </span>
+    ) : null;
 
   const openRouterTooltipBits: string[] = [];
   if (openRouterStat?.headquarters)
@@ -457,16 +390,16 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
   // provider directory + usage rankings (see src/lib/catalog/openrouterProviderStats.ts).
   // Absent entirely for providers OpenRouter doesn't track; never affects routing.
   const openRouterPopularityChip = openRouterStat ? (
-    <Badge
+    <span
       key="openrouter-popularity"
-      size="sm"
-      icon={<Icon name="trending_up" size={12} />}
+      className="inline-flex items-center gap-0.5 rounded-full border border-border bg-bg-subtle px-1.5 py-0 text-[9px] font-semibold leading-none text-text-muted"
       title={openRouterTooltip}
     >
+      <Icon name="trending_up" size={10} className="leading-none" />
       {providerText(t, "openRouterPopularityBadge", "OR #{rank}", {
         rank: openRouterStat.popularityRank,
       })}
-    </Badge>
+    </span>
   ) : null;
 
   const dotLabels: Record<string, string> = {
@@ -483,7 +416,12 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
     "cloud-agent": t("cloudAgentProviders"),
   };
 
-  const staticIconPath = getCompatibleProviderIcon(providerId)?.src ?? null;
+  const staticIconPath = (() => {
+    if (isCompatible || isAnthropicCompatible || isCcCompatible) {
+      return "/providers/cli-generic.svg";
+    }
+    return null;
+  })();
 
   const handleToggle = (event: MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -500,26 +438,21 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
       <Link
         ref={linkElementRef}
         href={`/dashboard/providers/${providerId}`}
-        className="group flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="group flex-1 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60"
         onClick={handleCardClick}
       >
         <Card
           padding="xs"
-          brandColor={sponsorBrand}
-          className={`h-full flex flex-col transition-colors cursor-pointer ${
-            sponsorBrand
-              ? // Sponsor accent: the kit Card takes the tint and the border colour from the brand;
-                // only the 2px weight and the soft glow are this card's own.
-                "border-2 hover:border-[var(--ci-brand-ink)] shadow-[0_4px_16px_-4px_color-mix(in_srgb,var(--ci-brand)_45%,transparent)]"
-              : "hover:bg-bg-subtle hover:border-primary/40"
-          } ${allDisabled ? "opacity-50" : ""} ${provider.deprecated ? "opacity-60" : ""}`}
+          className={`h-full flex flex-col transition-colors cursor-pointer hover:bg-bg-subtle hover:border-primary/40 ${
+            allDisabled ? "opacity-50" : ""
+          } ${provider.deprecated ? "opacity-60" : ""}`}
         >
           <div className="flex flex-col gap-2 h-full">
             {/* Row 1 — Identity: icon + full name + risk/category indicators */}
             <div className="flex items-start gap-3 min-w-0">
               <div
                 className="size-9 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: flowColorAlpha(provider.color || "#64748b", 8) }}
+                style={{ backgroundColor: `${provider.color || "#64748b"}15` }}
               >
                 {provider.iconUrl ? (
                   <ProviderIcon
@@ -544,7 +477,7 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
                   <ProviderIcon providerId={provider.id || providerId} size={24} type="color" />
                 )}
               </div>
-              <h3 className="ci-heading flex-1 min-w-0" data-size="sm">
+              <h3 className="text-sm font-semibold leading-snug flex-1 min-w-0">
                 <span
                   className={`block break-words ${provider.deprecated ? "line-through opacity-60" : ""}`}
                   title={provider.name}
@@ -564,9 +497,9 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
                 {provider.subscriptionRisk === true && (
                   <Button
                     variant="ghost"
-                    size="icon-2xs"
+                    size="icon-sm"
                     icon="info"
-                    className="text-warning"
+                    className="size-5 text-warning"
                     title={t("riskNotice.tooltip")}
                     aria-label={t("riskNotice.tooltip")}
                     aria-haspopup="dialog"
@@ -591,11 +524,8 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
               isCompatible ||
               isCcCompatible ||
               isAnthropicCompatible ||
-              isSponsorPartner ||
               Boolean(openRouterStat)) && (
               <div className="flex flex-wrap items-center gap-1">
-                {kimiOfficialSupporterChip}
-                {cheaperInferenceSupporterChip}
                 {openRouterPopularityChip}
                 {provider.serviceKinds?.map((k) => (
                   <Badge key={k} size="sm">
@@ -649,7 +579,8 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
                             onActivate: handleWarningBadgeActivate,
                           }
                         : undefined,
-                      devinAgenticAuthenticated
+                      devinAgenticAuthenticated,
+                      stats.attentionNeeded === true
                     )}
                     {stats.expiryStatus === "expired" && (
                       <Badge variant="error" size="sm" dot>
@@ -680,11 +611,12 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
                 )}
                 {isLlmProvider && (
                   <Button
-                    size="2xs"
+                    size="sm"
                     variant="outline"
                     icon="play_arrow"
                     onClick={handleTestClick}
                     title={tp("expandTest")}
+                    className="h-6 gap-0.5 px-2 text-[11px]"
                   >
                     {tp("testLabel")}
                   </Button>
@@ -700,7 +632,6 @@ const ProviderCard = forwardRef<ProviderCardHandle, ProviderCardProps>(function 
           </div>
         </Card>
       </Link>
-      {!!stats.routingSkips?.length && <ProviderRoutingWarning skips={stats.routingSkips} />}
       {isLlmProvider && (
         <ProviderTestSlideOver
           isOpen={testExpanded}

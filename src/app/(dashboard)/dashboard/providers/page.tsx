@@ -1,7 +1,8 @@
 "use client";
 
 import Icon from "@/shared/components/Icon";
-import { useState, useEffect, useCallback, useMemo } from "react";
+
+import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import {
   Badge,
   Card,
@@ -26,6 +27,7 @@ import { SectionHeader } from "@omniroute/ui-kit/page-header";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getErrorCode, getRelativeTime } from "@/shared/utils";
 import {
+  countLimitedAccounts,
   isProviderConnectionConnected,
   isProviderConnectionErrored,
 } from "@/shared/utils/providerConnectionStatus";
@@ -35,12 +37,10 @@ import { useNotificationStore } from "@/store/notificationStore";
 import { useTranslations } from "next-intl";
 import { useSyncedModelsByProvider } from "./hooks/useSyncedModelsByProvider";
 import { useProviderUrlFilters } from "./hooks/useProviderUrlFilters";
-import { filterRoutingSkips, useProviderRoutingSkips } from "./hooks/useProviderRoutingSkips";
 import {
   buildStaticProviderEntries,
   buildCompatibleProviderGroups,
   connectionMatchesProviderCard,
-  getLatestProviderConnectionError,
   filterConfiguredProviderEntries,
   shouldFilterProviderEntriesForDisplayMode,
   shouldShowFirstProviderHint,
@@ -50,11 +50,7 @@ import {
   upsertProviderNodeById,
   loadProviderPageData,
 } from "./providerPageUtils";
-import type {
-  OpenRouterProviderStatsEntry,
-  ProviderConnectionStatusFilter,
-  ProviderEntry,
-} from "./providerPageUtils";
+import type { ProviderEntry, OpenRouterProviderStatsEntry } from "./providerPageUtils";
 import { OpenRouterProviderStatsProvider } from "./context/openRouterProviderStatsContext";
 import {
   shouldSyncProviderDisplayMode,
@@ -72,11 +68,6 @@ const AddCompatibleProviderModal = dynamic(
   { ssr: false }
 );
 import { CategoryDot } from "./components/CategoryDot";
-import {
-  SystemOneNodeModal,
-  systemOneProviderCards,
-  toCompatibleProviderEntry,
-} from "./components/compatibleProviderEntries";
 const ProviderImportModals = dynamic(
   () => import("./components/ProviderImportModals").then((m) => m.ProviderImportModals),
   { ssr: false }
@@ -85,8 +76,16 @@ import NoAuthProvidersSection from "./components/NoAuthProvidersSection";
 import HighlightableProviderCard from "./components/HighlightableProviderCard";
 import ProviderCountBadge from "./components/ProviderCountBadge";
 import ProviderSummaryCard from "./components/ProviderSummaryCard";
+import ProvidersAttentionBanner from "./components/ProvidersAttentionBanner";
+import { countHealthyAccounts } from "./[id]/components/connectionHealth";
+import {
+  attentionInputsFromConnectionFlags,
+  isProviderAttentionNeeded,
+} from "@/lib/providers/attentionThreshold";
+import { resolveProviderAttentionThreshold } from "@/lib/resilience/attentionThresholdSettings";
+import { DEFAULT_PROVIDER_ATTENTION_THRESHOLD } from "@/shared/constants/providerAttention";
+import { useProviderAttention } from "./hooks/useProviderAttention";
 import DeprecatedProviderBanner from "./components/DeprecatedProviderBanner";
-import ProvidersPageFrame from "./components/ProvidersPageFrame";
 import {
   buildCompactProviderEntriesForPage,
   getCompactProviderAuthType,
@@ -240,7 +239,11 @@ async function loadOauthEnvRepairStatus(): Promise<{
 function ProvidersPageContent() {
   const router = useRouter();
   const [connections, setConnections] = useState<any[]>([]);
-  const routingSkipsByConnection = useProviderRoutingSkips(connections.length > 0);
+  // One render-stable clock for the account-health predicates (react-hooks/purity).
+  const [pageClock] = useState(() => Date.now());
+  const [attentionThreshold, setAttentionThreshold] = useState(
+    DEFAULT_PROVIDER_ATTENTION_THRESHOLD
+  );
   const [providerNodes, setProviderNodes] = useState<any[]>([]);
   const [ccCompatibleProviderEnabled, setCcCompatibleProviderEnabled] = useState(false);
   const [blockedProviders, setBlockedProviders] = useState<string[]>([]);
@@ -252,12 +255,10 @@ function ProvidersPageContent() {
   const [showAddCompatibleModal, setShowAddCompatibleModal] = useState(false);
   const [showAddAnthropicCompatibleModal, setShowAddAnthropicCompatibleModal] = useState(false);
   const [showAddCcCompatibleModal, setShowAddCcCompatibleModal] = useState(false);
-  const [showAddSystemOneModal, setShowAddSystemOneModal] = useState(false);
   const [openImportModal, setOpenImportModal] = useState<"file" | "oauth-export" | null>(null);
   const [testingMode, setTestingMode] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<any>(null);
   const [providerDisplayMode, setProviderDisplayMode] = useState<ProviderDisplayMode>("all");
-  const [connectionStatus, setConnectionStatus] = useState<ProviderConnectionStatusFilter>("all");
   const [oauthEnvRepairStatus, setOauthEnvRepairStatus] = useState<{
     available: boolean;
     missingCount: number;
@@ -265,8 +266,9 @@ function ProvidersPageContent() {
   const [repairingEnv, setRepairingEnv] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [modelSearchQuery, setModelSearchQuery] = useState("");
-  const { models: liveModelsByProviderId, refresh } = useSyncedModelsByProvider();
+  const liveModelsByProviderId = useSyncedModelsByProvider();
   const [showFreeOnly, setShowFreeOnly] = useState(false);
+  const [showFreeModelsOnly, setShowFreeModelsOnly] = useState(false);
   const [openRouterProviderStats, setOpenRouterProviderStats] = useState<
     OpenRouterProviderStatsEntry[]
   >([]);
@@ -308,10 +310,10 @@ function ProvidersPageContent() {
     setActiveCategory,
     showFreeOnly,
     setShowFreeOnly,
+    showFreeModelsOnly,
+    setShowFreeModelsOnly,
     activeServiceKind,
     setActiveServiceKind,
-    connectionStatus,
-    setConnectionStatus,
   });
 
   useEffect(() => {
@@ -327,7 +329,8 @@ function ProvidersPageContent() {
         if (data.expirations) setExpirations(data.expirations);
         if (data.blockedProviders) setBlockedProviders(data.blockedProviders);
         setCodexGlobalServiceMode(getCodexGlobalServiceMode(data.settings));
-        void data.openRouterProviderStats.then(setOpenRouterProviderStats);
+        setAttentionThreshold(resolveProviderAttentionThreshold(data.settings));
+        setOpenRouterProviderStats(data.openRouterProviderStats);
       } catch (error) {
         console.log("Error fetching data:", error);
       } finally {
@@ -413,7 +416,11 @@ function ProvidersPageContent() {
     // Check if all connections are manually disabled
     const allDisabled = total > 0 && providerConnections.every((c) => c.isActive === false);
 
-    const latestError = getLatestProviderConnectionError(errorConns);
+    // Get latest error info
+    const latestError = errorConns.sort(
+      (a: any, b: any) =>
+        (new Date(b.lastErrorAt || 0) as any) - (new Date(a.lastErrorAt || 0) as any)
+    )[0];
     const errorCode = latestError ? getConnectionErrorTag(latestError, t) : null;
     const errorTime = latestError?.lastErrorAt ? getRelativeTime(latestError.lastErrorAt) : null;
 
@@ -471,19 +478,35 @@ function ProvidersPageContent() {
       ? getRelativeTime(warningLatestFailureAt)
       : null;
 
+    // Cooldown-limited accounts (rate_limited / model_locked / cooling_down) are
+    // neither connected nor errored, so without this they would render badge-less
+    // on the card. It has no dedicated limited badge, so route them into the
+    // existing warning slot (#10261) rather than dropping them silently.
+    const warned = countLimitedAccounts(providerConnections);
+
+    // Healthy count comes from the Cooldown Manager's verdict, so the warning
+    // agrees with the provider card and the detail page.
+    const healthy = countHealthyAccounts(providerConnections, pageClock).healthy;
+    const attentionNeeded = isProviderAttentionNeeded(
+      attentionInputsFromConnectionFlags(providerConnections, healthy),
+      attentionThreshold
+    );
+
     return {
       connected,
       error,
-      warning,
+      warning: warning + warned,
+      warned,
       warningMaxFailures,
       warningLastFailureRelative,
       total,
+      healthy,
+      attentionNeeded,
       errorCode,
       errorTime,
       allDisabled,
       expiryStatus,
       codexServiceTier,
-      routingSkips: filterRoutingSkips(providerConnections, routingSkipsByConnection),
     };
   };
 
@@ -568,29 +591,30 @@ function ProvidersPageContent() {
 
   const effectiveProviderDisplayMode =
     providerDisplayMode === "configured" && connections.length === 0 ? "all" : providerDisplayMode;
+  const effectiveShowConfiguredOnly = shouldFilterProviderEntriesForDisplayMode(
+    effectiveProviderDisplayMode,
+    connections.length
+  );
   const isCompactProviderDisplay = effectiveProviderDisplayMode === "compact";
-  const effectiveShowConfiguredOnly =
-    !(isCompactProviderDisplay && connectionStatus === "no-connection") &&
-    shouldFilterProviderEntriesForDisplayMode(effectiveProviderDisplayMode, connections.length);
 
-  const filterEntries = <TProvider,>(
-    entries: ProviderEntry<TProvider>[],
-    freeOnly = showFreeOnly
-  ) =>
+  // Every section runs the same filter chain. One helper keeps the free-tier /
+  // free-model switches from being silently skipped by one section, which is
+  // exactly what a per-call-site argument list invited.
+  const filterProviderEntries = <TProvider,>(entries: ProviderEntry<TProvider>[]) =>
     filterConfiguredProviderEntries(
       entries,
       effectiveShowConfiguredOnly,
       searchQuery,
-      freeOnly,
+      showFreeOnly,
       modelSearchQuery,
       activeServiceKind,
       liveModelsByProviderId,
       connections,
-      connectionStatus
+      showFreeModelsOnly
     );
 
   const oauthProviderEntriesAll = buildStaticProviderEntries("oauth", getProviderStats);
-  const oauthProviderEntries = filterEntries(oauthProviderEntriesAll);
+  const oauthProviderEntries = filterProviderEntries(oauthProviderEntriesAll);
 
   const rawNoAuthEntriesAll = buildStaticProviderEntries("no-auth", getProviderStats);
   // Partition rather than drop: blocked no-auth providers stay surfaced on the page
@@ -600,59 +624,78 @@ function ProvidersPageContent() {
   // aggregate/count/model list that consumes it is unchanged.
   const { visible: noAuthEntriesAll, blocked: blockedNoAuthEntries } =
     partitionNoAuthEntriesByBlocked(rawNoAuthEntriesAll, blockedProviders);
-  const visibleBlockedNoAuthEntries =
-    connectionStatus === "all" ? blockedNoAuthEntries : filterEntries(blockedNoAuthEntries);
-  const noAuthEntries = filterEntries(noAuthEntriesAll);
+  // Blocked cards render inline in the same list, so a Free-Tier-only view has
+  // to narrow them too — otherwise paid-only blocked providers would survive
+  // the filter that removed their visible siblings.
+  const visibleBlockedNoAuthEntries = filterProviderEntries(blockedNoAuthEntries);
+  const noAuthEntries = filterProviderEntries(noAuthEntriesAll);
 
   const apiKeyProviderEntriesAll = buildStaticProviderEntries("apikey", getProviderStats);
   const llmProviderEntriesAll = apiKeyProviderEntriesAll.filter(isPrimaryLlmProviderEntry);
-  const llmProviderEntries = filterEntries(llmProviderEntriesAll);
+  const llmProviderEntries = filterProviderEntries(llmProviderEntriesAll);
   const aggregatorProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     AGGREGATOR_PROVIDER_IDS.has(entry.providerId)
   );
-  const aggregatorProviderEntries = filterEntries(aggregatorProviderEntriesAll);
+  const aggregatorProviderEntries = filterProviderEntries(aggregatorProviderEntriesAll);
   const imageProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     IMAGE_ONLY_PROVIDER_IDS.has(entry.providerId)
   );
-  const imageProviderEntries = filterEntries(imageProviderEntriesAll);
+  const imageProviderEntries = filterProviderEntries(imageProviderEntriesAll);
   const enterpriseProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     ENTERPRISE_CLOUD_PROVIDER_IDS.has(entry.providerId)
   );
-  const enterpriseProviderEntries = filterEntries(enterpriseProviderEntriesAll);
+  const enterpriseProviderEntries = filterProviderEntries(enterpriseProviderEntriesAll);
   const videoProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     VIDEO_PROVIDER_IDS.has(entry.providerId)
   );
-  const videoProviderEntries = filterEntries(videoProviderEntriesAll);
+  const videoProviderEntries = filterProviderEntries(videoProviderEntriesAll);
   const embeddingRerankProviderEntriesAll = apiKeyProviderEntriesAll.filter((entry) =>
     EMBEDDING_RERANK_PROVIDER_IDS.has(entry.providerId)
   );
-  const embeddingRerankProviderEntries = filterEntries(embeddingRerankProviderEntriesAll);
+  const embeddingRerankProviderEntries = filterProviderEntries(embeddingRerankProviderEntriesAll);
 
   const webCookieProviderEntriesAll = buildStaticProviderEntries("web-cookie", getProviderStats);
-  const webCookieProviderEntries = filterEntries(webCookieProviderEntriesAll);
+  const webCookieProviderEntries = filterProviderEntries(webCookieProviderEntriesAll);
 
   const localProviderEntriesAll = buildStaticProviderEntries("local", getProviderStats);
-  const localProviderEntries = filterEntries(localProviderEntriesAll);
+  const localProviderEntries = filterProviderEntries(localProviderEntriesAll);
 
   const searchProviderEntriesAll = buildStaticProviderEntries("search", getProviderStats);
-  const searchProviderEntries = filterEntries(searchProviderEntriesAll);
+  const searchProviderEntries = filterProviderEntries(searchProviderEntriesAll);
 
   const audioProviderEntriesAll = buildStaticProviderEntries("audio", getProviderStats);
-  const audioProviderEntries = filterEntries(audioProviderEntriesAll);
+  const audioProviderEntries = filterProviderEntries(audioProviderEntriesAll);
 
   const cloudAgentProviderEntriesAll = buildStaticProviderEntries("cloud-agent", getProviderStats);
-  const cloudAgentProviderEntries = filterEntries(cloudAgentProviderEntriesAll);
+  const cloudAgentProviderEntries = filterProviderEntries(cloudAgentProviderEntriesAll);
 
   const upstreamProxyEntriesAll = buildStaticProviderEntries("upstream-proxy", getProviderStats);
-  const upstreamProxyEntries = filterEntries(upstreamProxyEntriesAll);
+  const upstreamProxyEntries = filterProviderEntries(upstreamProxyEntriesAll);
 
   const compatibleProviderEntriesAll = [
-    ...systemOneProviderCards(providerNodes),
-    ...compatibleProviders,
-    ...anthropicCompatibleProviders,
-    ...ccCompatibleProviders,
-  ].map((provider) => toCompatibleProviderEntry(provider, getProviderStats));
-  const compatibleProviderEntries = filterEntries(compatibleProviderEntriesAll);
+    ...compatibleProviders.map((provider) => ({
+      providerId: provider.id,
+      provider,
+      stats: getProviderStats(provider.id, "apikey"),
+      displayAuthType: "compatible" as const,
+      toggleAuthType: "apikey" as const,
+    })),
+    ...anthropicCompatibleProviders.map((provider) => ({
+      providerId: provider.id,
+      provider,
+      stats: getProviderStats(provider.id, "apikey"),
+      displayAuthType: "compatible" as const,
+      toggleAuthType: "apikey" as const,
+    })),
+    ...ccCompatibleProviders.map((provider) => ({
+      providerId: provider.id,
+      provider,
+      stats: getProviderStats(provider.id, "apikey"),
+      displayAuthType: "compatible" as const,
+      toggleAuthType: "apikey" as const,
+    })),
+  ];
+  const compatibleProviderEntries = filterProviderEntries(compatibleProviderEntriesAll);
 
   const staticProviderEntriesAll = dedupeProviderEntries([
     ...oauthProviderEntriesAll,
@@ -669,8 +712,30 @@ function ProvidersPageContent() {
     ...staticProviderEntriesAll,
     ...compatibleProviderEntriesAll,
   ]);
+  // Per-provider attention subjects for the roll-up banner and the one-time
+  // toast watcher. Counts come from `getProviderStats` above, so this can never
+  // disagree with the card badge or the detail page.
+  const attentionSubjects = dashboardProviderEntriesAll.map((entry) => ({
+    id: entry.providerId,
+    name: String((entry.provider as { name?: unknown }).name ?? entry.providerId),
+    healthy: Number(entry.stats.healthy ?? 0),
+    total: Number(entry.stats.total ?? 0),
+    attentionNeeded: entry.stats.attentionNeeded === true,
+  }));
+  const attentionProviders = attentionSubjects.filter((subject) => subject.attentionNeeded);
+  useProviderAttention(attentionSubjects, attentionThreshold);
   const freeSectionEntriesAll = dashboardProviderEntriesAll.filter(providerEntryHasFree);
-  const freeSectionEntries = filterEntries(freeSectionEntriesAll, false);
+  const freeSectionEntries = filterConfiguredProviderEntries(
+    freeSectionEntriesAll,
+    effectiveShowConfiguredOnly,
+    searchQuery,
+    undefined,
+    modelSearchQuery,
+    activeServiceKind,
+    liveModelsByProviderId,
+    connections,
+    showFreeModelsOnly
+  );
 
   // IDE providers: subset of oauth/apikey providers that are editors/IDEs with
   // built-in AI subscription. Rendered in a dedicated "IDE Providers" section
@@ -678,7 +743,7 @@ function ProvidersPageContent() {
   const ideProviderEntriesAll = [...oauthProviderEntriesAll, ...apiKeyProviderEntriesAll].filter(
     (e) => IDE_PROVIDER_IDS.has(e.providerId)
   );
-  const ideProviderEntries = filterEntries(ideProviderEntriesAll);
+  const ideProviderEntries = filterProviderEntries(ideProviderEntriesAll);
 
   const oauthOnlyEntriesAll = oauthProviderEntriesAll
     .filter((e) => e.toggleAuthType === "oauth")
@@ -691,7 +756,7 @@ function ProvidersPageContent() {
       return p.serviceKinds?.includes("webFetch") === true;
     }) as DashboardProviderEntry[]
   );
-  const webFetchEntries = filterEntries(webFetchEntriesAll);
+  const webFetchEntries = filterProviderEntries(webFetchEntriesAll);
   const visibleWebFetchEntries = resolveVisibleWebFetchEntries(webFetchEntries, activeCategory);
 
   const compactProviderEntries = buildCompactProviderEntriesForPage({
@@ -716,11 +781,6 @@ function ProvidersPageContent() {
     localProviderEntries,
     cloudAgentProviderEntries,
   });
-  const statusHasNoMatches =
-    connectionStatus !== "all" &&
-    compactProviderEntries.length === 0 &&
-    !(showSection("webfetch") && visibleWebFetchEntries.length > 0) &&
-    !(showSection("noauth") && visibleBlockedNoAuthEntries.length > 0);
 
   const summaryStats = {
     all: countConfigured(dashboardProviderEntriesAll),
@@ -784,19 +844,26 @@ function ProvidersPageContent() {
           </Card>
         )}
 
+        <ProvidersAttentionBanner providers={attentionProviders} />
         <ProviderSummaryCard
           activeCategory={activeCategory}
           activeServiceKind={activeServiceKind}
-          connectionStatus={connectionStatus}
-          onConnectionStatusChange={setConnectionStatus}
           onServiceKindChange={setActiveServiceKind}
-          catalogSync={{ connections, providerNodes, onSynced: refresh }}
+          disabledConfigured={connections.length === 0}
           displayMode={effectiveProviderDisplayMode}
           modelSearchQuery={modelSearchQuery}
           onBatchTest={handleBatchTest}
           onCategoryChange={(category, freeOnly) => {
-            setShowFreeOnly(freeOnly);
-            setActiveCategory(freeOnly ? null : category);
+            // Cumulative (AC-6): the Free Tier chip toggles the free-tier
+            // filter on/off without clearing the active category, and a
+            // category chip never turns it off — so "OAuth + Free Tier" is one
+            // click away from either side. The Free section (no category, free
+            // tier on) stays reachable by toggling the category off first.
+            if (freeOnly) {
+              setShowFreeOnly(!showFreeOnly);
+              return;
+            }
+            setActiveCategory(category);
           }}
           onDisplayModeChange={setProviderDisplayMode}
           onNewProvider={() => router.push("/dashboard/providers/new")}
@@ -805,7 +872,9 @@ function ProvidersPageContent() {
           searchQuery={searchQuery}
           setModelSearchQuery={setModelSearchQuery}
           setSearchQuery={setSearchQuery}
+          setShowFreeModelsOnly={setShowFreeModelsOnly}
           showFreeOnly={showFreeOnly}
+          showFreeModelsOnly={showFreeModelsOnly}
           summaryStats={summaryStats}
           t={t}
           tc={tc}
@@ -828,7 +897,9 @@ function ProvidersPageContent() {
                 className={expirations.summary.expired > 0 ? "text-error" : "text-warning"}
               />
               <div className="flex-1">
-                <h3 className={expirations.summary.expired > 0 ? "text-error" : "text-warning"}>
+                <h3
+                  className={`font-semibold ${expirations.summary.expired > 0 ? "text-error" : "text-warning"}`}
+                >
                   {expirations.summary.expired > 0
                     ? t("expirationBannerExpired", { count: expirations.summary.expired })
                     : t("expirationBannerExpiringSoon", {
@@ -868,22 +939,11 @@ function ProvidersPageContent() {
               compact
               data-testid="provider-compact-empty"
               icon={<Icon name="search_off" size={18} />}
-              title={
-                connectionStatus === "all"
-                  ? providerText(t, "noProvidersMatch", "No providers match your search.")
-                  : t("noProvidersMatchFilters")
-              }
+              title={providerText(t, "noProvidersMatch", "No providers match your search.")}
             />
           )
         ) : (
           <>
-            {statusHasNoMatches && (
-              <KitEmptyState
-                compact
-                icon={<Icon name="search_off" size={18} />}
-                title={t("noProvidersMatchFilters")}
-              />
-            )}
             {/* API Key Compatible Providers — dynamic (OpenAI/Anthropic compatible) */}
             {showSection("compatible") && (
               <div className="flex flex-col gap-4">
@@ -932,13 +992,12 @@ function ProvidersPageContent() {
                       <Button size="sm" icon="add" onClick={() => setShowAddCompatibleModal(true)}>
                         {t("addOpenAICompatible")}
                       </Button>
-                      <Button size="sm" icon="add" onClick={() => setShowAddSystemOneModal(true)}>
-                        {t("addSystemOneCompatible")}
-                      </Button>
                     </div>
                   }
                 />
-                {compatibleProviderEntriesAll.length === 0 ? (
+                {compatibleProviders.length === 0 &&
+                anthropicCompatibleProviders.length === 0 &&
+                ccCompatibleProviders.length === 0 ? (
                   <KitEmptyState
                     compact
                     icon={<Icon name="extension" size={18} />}
@@ -1220,7 +1279,9 @@ function ProvidersPageContent() {
                 />
                 {llmProviderEntries.length > 0 && (
                   <div className="flex flex-col gap-3">
-                    <h3 className="ci-eyebrow">{t("llmProviders")}</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                      {t("llmProviders")}
+                    </h3>
                     <ProviderCardGrid>
                       {llmProviderEntries.map(
                         ({ providerId, provider, stats, displayAuthType, toggleAuthType }) => (
@@ -1242,9 +1303,11 @@ function ProvidersPageContent() {
               </div>
             )}
 
-            {/* No Auth Providers */}
+            {/* No Auth Providers. `showSection` already hides this section in
+                every Free-Tier-only view except the cumulative one (no-auth
+                category + free tier), which must still render its filtered
+                cards. */}
             {showSection("noauth") &&
-              !showFreeOnly &&
               (noAuthEntriesAll.length > 0 || visibleBlockedNoAuthEntries.length > 0) && (
                 <NoAuthProvidersSection
                   visibleEntries={noAuthEntries}
@@ -1729,16 +1792,6 @@ function ProvidersPageContent() {
             }}
           />
         )}
-        {showAddSystemOneModal && (
-          <SystemOneNodeModal
-            onClose={() => setShowAddSystemOneModal(false)}
-            onSaved={(node) => {
-              setProviderNodes((prev) => upsertProviderNodeById(prev, node));
-              setShowAddSystemOneModal(false);
-              router.push(`/dashboard/providers/${node.id}?action=add-api-key`);
-            }}
-          />
-        )}
         <ProviderImportModals
           openModal={openImportModal}
           onClose={() => setOpenImportModal(null)}
@@ -1761,9 +1814,9 @@ function ProvidersPageContent() {
 
 export default function ProvidersPage() {
   return (
-    <ProvidersPageFrame>
+    <Suspense fallback={null}>
       <ProvidersPageContent />
-    </ProvidersPageFrame>
+    </Suspense>
   );
 }
 

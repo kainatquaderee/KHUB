@@ -80,6 +80,10 @@ gitleaks-local.json
 # Provider API keys (never commit)
 *.api-key
 .nvidia-api-key
+# Local working secret files holding a live API key (never commit). These do NOT
+# start with a dot, so the `.env*` pattern above does not match them.
+working_secrets.env
+working_secret.env
 
 # vercel
 .vercel

@@ -15,6 +15,23 @@ export const RENAMED_MIGRATION_COMPATIBILITY = [
     toVersion: "025",
     toName: "call_logs_summary_storage",
   },
+  // KHUB 3.8.53 shipped these two downstream migrations at 226/227. The canonical set now
+  // owns both slots (226_request_cost_ledger_read_indexes, 227_quota_recovery_due_cover), so
+  // the files moved to 14-digit timestamps. A KHUB install that recorded the old rows must
+  // have them rehomed, otherwise the version-only ledger check marks the canonical 226/227 as
+  // already applied and silently skips them. Name-locked.
+  {
+    fromVersion: "226",
+    fromName: "model_resilience_state",
+    toVersion: "20261217061915",
+    toName: "model_resilience_state",
+  },
+  {
+    fromVersion: "227",
+    fromName: "rename_default_instance_name_khub",
+    toVersion: "20261217061916",
+    toName: "rename_default_instance_name_khub",
+  },
   // #20054 builds ran its two evidence migrations as 238/239 (earlier heads) and then
   // 239/240; all four slots are canonical base migrations now. Move those rows to the
   // timestamped files so the canonical 238-241 run and the evidence files never re-run.

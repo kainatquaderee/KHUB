@@ -64,8 +64,6 @@ function getCompactProviderEntryGroups<TProvider>({
     videoProviderEntries,
   ];
 
-  if (showFreeOnly) return [freeSectionEntries];
-
   if (activeCategory === "compatible") return [compatibleProviderEntries];
   if (activeCategory === "oauth") return [oauthEntries];
   if (activeCategory === "ide") return [ideProviderEntries];
@@ -78,6 +76,11 @@ function getCompactProviderEntryGroups<TProvider>({
   if (activeCategory === "audio") return [audioProviderEntries];
   if (activeCategory === "local") return [localProviderEntries];
   if (activeCategory === "cloudagent") return [cloudAgentProviderEntries];
+
+  // Free Tier Only with no category: the cross-cutting Free section. With a
+  // category it is cumulative — that category's entries, already filtered to
+  // free-tier providers by the caller.
+  if (showFreeOnly) return [freeSectionEntries];
 
   return [
     compatibleProviderEntries,

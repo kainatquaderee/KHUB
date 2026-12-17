@@ -1,15 +1,9 @@
 "use client";
 
-import { Button, Card, Input, Select } from "@/shared/components";
+import { Button, Card, Input } from "@/shared/components";
 import type { ProviderDisplayMode } from "../providerPageStorage";
-import {
-  parseProviderConnectionStatus,
-  type ProviderConnectionStatusFilter,
-} from "../providerPageUtils";
 import { CategoryDot } from "./CategoryDot";
 import ProviderDisplayModeControl from "./ProviderDisplayModeControl";
-import ProviderBulkModelSync, { type ProviderBulkModelSyncProps } from "./ProviderBulkModelSync";
-import NewModelsButton from "./NewModelsButton";
 
 type ProviderMessageTranslator = ((key: string, values?: Record<string, unknown>) => string) & {
   has?: (key: string) => boolean;
@@ -40,10 +34,8 @@ export interface ProviderSummaryStats {
 interface ProviderSummaryCardProps {
   activeCategory: string | null;
   activeServiceKind: string | null;
-  connectionStatus: ProviderConnectionStatusFilter;
-  onConnectionStatusChange(status: ProviderConnectionStatusFilter): void;
   onServiceKindChange(kind: string | null): void;
-  catalogSync: ProviderBulkModelSyncProps;
+  disabledConfigured: boolean;
   displayMode: ProviderDisplayMode;
   modelSearchQuery: string;
   onBatchTest(mode: string): void;
@@ -55,7 +47,9 @@ interface ProviderSummaryCardProps {
   searchQuery: string;
   setModelSearchQuery(value: string): void;
   setSearchQuery(value: string): void;
+  setShowFreeModelsOnly(value: boolean): void;
   showFreeOnly: boolean;
+  showFreeModelsOnly: boolean;
   summaryStats: ProviderSummaryStats;
   t: ProviderMessageTranslator;
   tc: ProviderMessageTranslator;
@@ -98,10 +92,8 @@ const SERVICE_KIND_CHIPS: Array<{ key: string; icon: string; labelKey: string; f
 export default function ProviderSummaryCard({
   activeCategory,
   activeServiceKind,
-  connectionStatus,
-  onConnectionStatusChange,
   onServiceKindChange,
-  catalogSync,
+  disabledConfigured,
   displayMode,
   modelSearchQuery,
   onBatchTest,
@@ -113,12 +105,21 @@ export default function ProviderSummaryCard({
   searchQuery,
   setModelSearchQuery,
   setSearchQuery,
+  setShowFreeModelsOnly,
   showFreeOnly,
+  showFreeModelsOnly,
   summaryStats,
   t,
   tc,
   testingMode,
 }: ProviderSummaryCardProps) {
+  // The free-model switch narrows an existing model search; without one it
+  // would be a silent no-op, so clearing the search turns it off too (AC-9).
+  const updateModelSearchQuery = (value: string) => {
+    setModelSearchQuery(value);
+    if (!value.trim()) setShowFreeModelsOnly(false);
+  };
+
   const categories = [
     { key: null, label: t("providerSummaryAll"), stat: summaryStats.all },
     { key: "oauth", label: t("oauthLabel"), stat: summaryStats.oauth },
@@ -195,51 +196,58 @@ export default function ProviderSummaryCard({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                tone="muted"
                 icon="close"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-1 top-1/2 -translate-y-1/2"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-text-muted"
                 aria-label={tc("clear")}
               />
             )}
           </div>
-          <div className="relative flex-1 min-w-[160px]">
-            <Input
-              value={modelSearchQuery}
-              onChange={(e) => setModelSearchQuery(e.target.value)}
-              placeholder={providerText(t, "searchByModel", "Search by model…")}
-              aria-label={providerText(t, "searchByModelAria", "Search by model")}
-              icon="psychology"
-              inputClassName={modelSearchQuery ? "pr-9" : ""}
-            />
-            {modelSearchQuery && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                tone="muted"
-                icon="close"
-                onClick={() => setModelSearchQuery("")}
-                className="absolute right-1 top-1/2 -translate-y-1/2"
-                aria-label={tc("clear")}
+          <div className="flex items-center gap-2 flex-1 min-w-[280px]">
+            <div className="relative flex-1 min-w-[160px]">
+              <Input
+                value={modelSearchQuery}
+                onChange={(e) => updateModelSearchQuery(e.target.value)}
+                placeholder={providerText(t, "searchByModel", "Search by model…")}
+                aria-label={providerText(t, "searchByModelAria", "Search by model")}
+                icon="psychology"
+                inputClassName={modelSearchQuery ? "pr-9" : ""}
               />
-            )}
+              {modelSearchQuery && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  icon="close"
+                  onClick={() => updateModelSearchQuery("")}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-text-muted"
+                  aria-label={tc("clear")}
+                />
+              )}
+            </div>
+            <Button
+              size="sm"
+              variant={showFreeModelsOnly ? "secondary" : "ghost"}
+              role="switch"
+              aria-checked={showFreeModelsOnly}
+              disabled={!modelSearchQuery.trim()}
+              icon="savings"
+              onClick={() => setShowFreeModelsOnly(!showFreeModelsOnly)}
+              className="gap-1.5 shrink-0"
+              title={
+                modelSearchQuery.trim()
+                  ? providerText(
+                      t,
+                      "freeModelOnlyHint",
+                      "Only providers offering the searched model for free"
+                    )
+                  : providerText(t, "freeModelOnlyNeedsModel", "Search for a model first")
+              }
+            >
+              {providerText(t, "freeModelOnly", "Free Model")}
+            </Button>
           </div>
-          <Select
-            className="w-full sm:w-auto"
-            aria-label={t("connectionStatusFilter")}
-            value={connectionStatus}
-            onChange={(event) =>
-              onConnectionStatusChange(parseProviderConnectionStatus(event.target.value))
-            }
-            nativeSize="sm"
-          >
-            <option value="all">{t("connectionStatusAll")}</option>
-            <option value="active">{tc("active")}</option>
-            <option value="inactive">{tc("inactive")}</option>
-            <option value="no-connection">{t("noConnections")}</option>
-          </Select>
           <ProviderDisplayModeControl
-            disabledConfigured={catalogSync.connections.length === 0}
+            disabledConfigured={disabledConfigured}
             mode={displayMode}
             onChange={onDisplayModeChange}
             t={t}
@@ -250,8 +258,6 @@ export default function ProviderSummaryCard({
           <Button size="sm" variant="secondary" icon="upload_file" onClick={onImportFromFile}>
             {providerText(t, "importFromFile", "Import from file")}
           </Button>
-          <NewModelsButton />
-          <ProviderBulkModelSync {...catalogSync} />
           {onImportOAuthExport && (
             <Button size="sm" variant="secondary" icon="key_vertical" onClick={onImportOAuthExport}>
               {providerText(t, "importOAuthExport", "Import OAuth export")}
@@ -273,12 +279,11 @@ export default function ProviderSummaryCard({
         <div className="border-t border-border pt-3 flex flex-wrap items-center gap-2 [&>button]:grow [&>button]:justify-center sm:[&>button]:grow-0">
           {categories.map((cat) => {
             const isActive =
-              (cat.key === null && !activeCategory && !showFreeOnly) ||
-              (cat.key === "free" && showFreeOnly) ||
-              (cat.key !== "free" &&
-                cat.key !== null &&
-                !showFreeOnly &&
-                activeCategory === cat.key);
+              cat.key === null
+                ? !activeCategory && !showFreeOnly
+                : cat.key === "free"
+                  ? showFreeOnly
+                  : activeCategory === cat.key;
             return (
               <Button
                 key={cat.key ?? "all"}
@@ -293,7 +298,7 @@ export default function ProviderSummaryCard({
                 <span>{cat.label}</span>
                 {/* Full-opacity muted ink: the old opacity-70 "/total" fell to 3.28:1 on the kit
                     button (axe color-contrast, F4). */}
-                <span className="text-2xs text-text-muted">
+                <span className="text-[11px] text-text-muted">
                   {cat.stat.configured}
                   <span>/{cat.stat.total}</span>
                 </span>
@@ -303,7 +308,7 @@ export default function ProviderSummaryCard({
         </div>
 
         <div className="border-t border-border pt-3 flex flex-wrap items-center gap-2 [&>button]:grow [&>button]:justify-center sm:[&>button]:grow-0">
-          <span className="ci-eyebrow mr-1" data-size="2xs" data-weight="medium">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-text-muted mr-1">
             {providerText(t, "filterByMedia", "Media")}
           </span>
           {SERVICE_KIND_CHIPS.map((chip) => {
@@ -326,9 +331,8 @@ export default function ProviderSummaryCard({
             <Button
               size="sm"
               variant="ghost"
-              tone="muted"
               onClick={() => onServiceKindChange(null)}
-              className="underline-offset-2 hover:underline"
+              className="text-text-muted underline-offset-2 hover:underline"
             >
               {providerText(t, "clearMediaFilter", "Clear")}
             </Button>
