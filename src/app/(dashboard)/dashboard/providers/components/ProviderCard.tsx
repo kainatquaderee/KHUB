@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { Badge, Button, Card, Modal, Toggle } from "@/shared/components";
 import ProviderTestSlideOver from "@/shared/components/ProviderTestSlideOver";
 import ProviderIcon from "@/shared/components/ProviderIcon";
+import type { RiskNoticeVariant } from "@/shared/constants/providers";
 import {
   isAnthropicCompatibleProvider,
   isClaudeCodeCompatibleProvider,
@@ -80,8 +81,7 @@ interface ProviderCardProps {
     subscriptionRisk?: boolean;
     /** Which risk copy variant to show in the details dialog (#10261). Falls back
      * to "oauth" when absent — mirrors `ProviderModalsPanel`'s default. */
-    riskNoticeVariant?:
-      "oauth" | "webCookie" | "deprecated" | "embedded-service" | "official-client-only";
+    riskNoticeVariant?: RiskNoticeVariant;
     /** Declared service kinds — "llm" enables the inline Test button */
     serviceKinds?: string[];
     /** Optional operator-supplied remote icon URL (#2166) for compatible provider nodes. */

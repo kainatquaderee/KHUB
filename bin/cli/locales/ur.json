@@ -14,7 +14,7 @@
     "jsonOpt": "JSON کی صورت میں آؤٹ پٹ دیں",
     "yesOpt": "تصدیقی پیغام کو چھوڑ دیں",
     "positiveIntegerRequired": "حد ایک مثبت صحیح عدد ہونی چاہیے۔",
-    "starHint": "★ OmniRoute مفت ہے۔ اگر اس سے مدد ملتی ہے، تو ستارہ دوسروں کو اسے تلاش کرنے میں مدد کرتا ہے: {url}"
+    "starHint": "★ KHUB مفت ہے۔ اگر اس سے مدد ملتی ہے، تو ستارہ دوسروں کو اسے تلاش کرنے میں مدد کرتا ہے: {url}"
   },
   "setup": {
     "title": "KHUB سیٹ اپ",
@@ -956,7 +956,7 @@
       "notRequired": "ریڈار کو فی الحال GitHub اسٹار کی ضرورت نہیں ہے۔",
       "forgotten": "ریڈار اسٹار کی اجازت کو صاف کر دیا گیا۔",
       "not_starred": "ہم ابھی تک آپ کا ستارہ تلاش نہیں کر سکے۔ ریپوزٹری کو اسٹار کریں، پھر دوبارہ چیک کریں۔",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, پر جائیں پھر omniroute radar star --recheck چلائیں۔",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, پر جائیں پھر omniroute radar star --recheck چلائیں۔",
       "expired": "GitHub اجازت ختم ہو گئی۔ کمانڈ کو دوبارہ چلائیں۔",
       "denied": "GitHub اجازت سے انکار کر دیا گیا۔",
       "tryLater": "ریڈار اسٹار کی تصدیق عارضی طور پر دستیاب نہیں ہے۔ بعد میں دوبارہ کوشش کریں۔",

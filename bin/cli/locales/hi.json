@@ -14,7 +14,7 @@
     "jsonOpt": "JSON के रूप में आउटपुट",
     "yesOpt": "पुष्टि छोड़ें",
     "positiveIntegerRequired": "सीमा एक धनात्मक पूर्णांक होनी चाहिए.",
-    "starHint": "★ OmniRoute मुफ़्त है। यदि इससे मदद मिली, तो एक सितारा दूसरों को इसे ढूंढने में मदद करता है: {url}"
+    "starHint": "★ KHUB मुफ़्त है। यदि इससे मदद मिली, तो एक सितारा दूसरों को इसे ढूंढने में मदद करता है: {url}"
   },
   "setup": {
     "title": "KHUB सेटअप",
@@ -956,7 +956,7 @@
       "notRequired": "रडार को वर्तमान में GitHub स्टार की आवश्यकता नहीं है।",
       "forgotten": "राडार स्टार प्राधिकरण को मंजूरी दे दी गई।",
       "not_starred": "हम अभी तक आपका सितारा नहीं ढूंढ सके। रिपॉजिटरी को तारांकित करें, फिर दोबारा जांचें।",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, पर जाएँ और फिर omniroute रडार स्टार --recheck चलाएँ।",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, पर जाएँ और फिर omniroute रडार स्टार --recheck चलाएँ।",
       "expired": "GitHub प्राधिकरण समाप्त हो गया। आदेश पुनः चलाएँ.",
       "denied": "GitHub प्राधिकरण को अस्वीकार कर दिया गया था।",
       "tryLater": "रडार स्टार सत्यापन अस्थायी रूप से अनुपलब्ध है। बाद में पुन: प्रयास।",

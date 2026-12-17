@@ -14,7 +14,7 @@
     "jsonOpt": "Fitar da sakamako a matsayin JSON",
     "yesOpt": "Tsallake tambayar tabbatarwa",
     "positiveIntegerRequired": "Dole ne iyakar ta zama cikakkiyar lamba wadda ta fi sifili.",
-    "starHint": "★ OmniRoute kyauta ne. Idan ya taimaka, tauraro yana taimaka wa wasu su same shi: {url}"
+    "starHint": "★ KHUB kyauta ne. Idan ya taimaka, tauraro yana taimaka wa wasu su same shi: {url}"
   },
   "setup": {
     "title": "Saitin KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radar a halin yanzu baya buƙatar tauraruwar GitHub.",
       "forgotten": "An share izinin tauraruwar Radar.",
       "not_starred": "Har yanzu ba mu sami tauraruwar ku ba. Tauraro wurin ajiya, sannan a sake dubawa.",
-      "recheckHint": "Ziyarci https://github.com/cheaper-inference/OmniRoute, sa'an nan kuma gudanar da omniroute radar star --recheck.",
+      "recheckHint": "Ziyarci https://github.com/cheaper-inference/KHUB, sa'an nan kuma gudanar da omniroute radar star --recheck.",
       "expired": "izinin GitHub ya ƙare. sake gudanar da umurnin.",
       "denied": "an hana izinin GitHub.",
       "tryLater": "Babu tabbacin tauraruwar Radar na ɗan lokaci. A sake gwadawa daga baya.",

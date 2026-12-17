@@ -95,7 +95,9 @@ export async function POST(request: Request) {
     });
   }
 
-  if (probe.blocked) {
+  // `=== true`: with `strictNullChecks` off (tsconfig.json), truthiness alone does not
+  // discriminate this union, but a comparison narrowing does.
+  if (probe.blocked === true) {
     return NextResponse.json({
       ok: false,
       blocked: true,

@@ -14,7 +14,7 @@
     "jsonOpt": "JSON ලෙස ප්රතිදානය කරන්න",
     "yesOpt": "තහවුරු කිරීමේ විමසුම මඟ හරින්න",
     "positiveIntegerRequired": "සීමාව ධන නිඛිලයක් විය යුතුය.",
-    "starHint": "★ OmniRoute නොමිලේ. එය උදව් කළේ නම්, තරුවක් අන් අයට එය සොයා ගැනීමට උපකාර කරයි: {url}"
+    "starHint": "★ KHUB නොමිලේ. එය උදව් කළේ නම්, තරුවක් අන් අයට එය සොයා ගැනීමට උපකාර කරයි: {url}"
   },
   "setup": {
     "title": "KHUB පිහිටුවීම",
@@ -956,7 +956,7 @@
       "notRequired": "රේඩාර් සඳහා දැනට GitHub තරුවක් අවශ්‍ය නොවේ.",
       "forgotten": "රේඩාර් තරු අවසරය ඉවත් කර ඇත.",
       "not_starred": "අපට තවමත් ඔබේ තරුව සොයා ගැනීමට නොහැකි විය. ගබඩාව තරු කරන්න, ඉන්පසු නැවත පරීක්ෂා කරන්න.",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, වෙත පිවිස පසුව omniroute radar star --recheck ධාවනය කරන්න.",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, වෙත පිවිස පසුව omniroute radar star --recheck ධාවනය කරන්න.",
       "expired": "GitHub අවසරය කල් ඉකුත් විය. විධානය නැවත ක්‍රියාත්මක කරන්න.",
       "denied": "GitHub අවසරය ප්‍රතික්ෂේප කරන ලදී.",
       "tryLater": "රේඩාර් තරු සත්‍යාපනය තාවකාලිකව නොමැත. පසුව නැවත උත්සාහ කරන්න.",

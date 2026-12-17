@@ -14,7 +14,7 @@
     "jsonOpt": "Xuất dưới dạng JSON",
     "yesOpt": "Bỏ qua xác nhận",
     "positiveIntegerRequired": "Giới hạn phải là số nguyên dương.",
-    "starHint": "★ OmniRoute là miễn phí. Nếu nó hữu ích, một ngôi sao sẽ giúp người khác tìm thấy nó: {url}"
+    "starHint": "★ KHUB là miễn phí. Nếu nó hữu ích, một ngôi sao sẽ giúp người khác tìm thấy nó: {url}"
   },
   "setup": {
     "title": "Thiết lập KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radar hiện không yêu cầu ngôi sao GitHub.",
       "forgotten": "Đã xóa ủy quyền sao radar.",
       "not_starred": "Chúng tôi chưa thể tìm thấy ngôi sao của bạn. Gắn dấu sao cho kho lưu trữ, sau đó kiểm tra lại.",
-      "recheckHint": "Truy cập https://github.com/cheaper-inference/OmniRoute, sau đó chạy radar star --recheck đa tuyến.",
+      "recheckHint": "Truy cập https://github.com/cheaper-inference/KHUB, sau đó chạy radar star --recheck đa tuyến.",
       "expired": "ủy quyền GitHub đã hết hạn. Chạy lại lệnh.",
       "denied": "ủy quyền GitHub đã bị từ chối.",
       "tryLater": "Xác minh sao radar tạm thời không khả dụng. Hãy thử lại sau.",

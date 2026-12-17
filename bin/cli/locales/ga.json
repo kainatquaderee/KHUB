@@ -14,7 +14,7 @@
     "jsonOpt": "Aschur mar JSON",
     "yesOpt": "Scipeáil an契ordheimhniú",
     "positiveIntegerRequired": "Ní mór teorainn a bheith ina slánuimhir dhearfach.",
-    "starHint": "Tá ★ OmniRoute saor in aisce. Má chabhraigh sé, cuidíonn réalta le daoine eile é a fháil: {url}"
+    "starHint": "Tá ★ KHUB saor in aisce. Má chabhraigh sé, cuidíonn réalta le daoine eile é a fháil: {url}"
   },
   "setup": {
     "title": "Socrú KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Níl réalta GitHub de dhíth ar Radar faoi láthair.",
       "forgotten": "Glanadh údarú réalta radar.",
       "not_starred": "Níorbh fhéidir linn do réalta a aimsiú go fóill. Cuir réalta ar an stór, ansin seiceáil arís.",
-      "recheckHint": "Tabhair cuairt ar https://github.com/cheaper-inference/OmniRoute, ansin rith omniroute radar star --recheck.",
+      "recheckHint": "Tabhair cuairt ar https://github.com/cheaper-inference/KHUB, ansin rith omniroute radar star --recheck.",
       "expired": "údarú GitHub imithe in éag. Rith an t-ordú arís.",
       "denied": "diúltaíodh údarú GitHub.",
       "tryLater": "Níl fíorú réalta radar ar fáil faoi láthair. Bain triail eile as ar ball.",

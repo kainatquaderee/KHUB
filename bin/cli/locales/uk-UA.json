@@ -14,7 +14,7 @@
     "jsonOpt": "Вивести у форматі JSON",
     "yesOpt": "Пропустити підтвердження",
     "positiveIntegerRequired": "Ліміт має бути додатним цілим числом.",
-    "starHint": "★ OmniRoute безкоштовний. Якщо це допомогло, зірка допоможе іншим знайти її: {url}"
+    "starHint": "★ KHUB безкоштовний. Якщо це допомогло, зірка допоможе іншим знайти її: {url}"
   },
   "setup": {
     "title": "Налаштування KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Радар наразі не потребує зірки GitHub.",
       "forgotten": "Авторизацію Radar Star скасовано.",
       "not_starred": "Нам ще не вдалося знайти вашу зірку. Позначте сховище зірочкою, а потім перевірте ще раз.",
-      "recheckHint": "Відвідайте https://github.com/cheaper-inference/OmniRoute, а потім запустіть omniroute radar star --recheck.",
+      "recheckHint": "Відвідайте https://github.com/cheaper-inference/KHUB, а потім запустіть omniroute radar star --recheck.",
       "expired": "Термін дії авторизації GitHub минув. Виконайте команду ще раз.",
       "denied": "У авторизації GitHub відмовлено.",
       "tryLater": "Перевірка зоряним радаром тимчасово недоступна. Повторіть спробу пізніше.",

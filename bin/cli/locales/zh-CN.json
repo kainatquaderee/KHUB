@@ -14,7 +14,7 @@
     "jsonOpt": "以 JSON 格式输出",
     "yesOpt": "跳过确认",
     "positiveIntegerRequired": "限制必须是正整数。",
-    "starHint": "★ OmniRoute是免费的。如果有帮助，明星会帮助其他人找到它： {url}"
+    "starHint": "★ KHUB是免费的。如果有帮助，明星会帮助其他人找到它： {url}"
   },
   "setup": {
     "title": "KHUB 设置",
@@ -956,7 +956,7 @@
       "notRequired": "雷达目前不需要GitHub星。",
       "forgotten": "雷达星授权已清除。",
       "not_starred": "我们尚未找到您的星星。为存储库加注星标，然后再次检查。",
-      "recheckHint": "访问https://github.com/cheaper-inference/OmniRoute,然后运行全向雷达 star --recheck。",
+      "recheckHint": "访问https://github.com/cheaper-inference/KHUB,然后运行全向雷达 star --recheck。",
       "expired": "GitHub授权已过期。再次运行命令。",
       "denied": "GitHub授权被拒绝。",
       "tryLater": "雷达星验证暂时不可用。稍后再试。",

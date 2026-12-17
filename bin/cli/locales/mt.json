@@ -14,7 +14,7 @@
     "jsonOpt": "Output bħala JSON",
     "yesOpt": "Qabżu l-prompt ta' konferma",
     "positiveIntegerRequired": "Il-limitu għandu jkun numru sħiħ pożittiv.",
-    "starHint": "★ OmniRoute huwa b'xejn. Jekk għenet, stilla tgħin lil ħaddieħor isibha: {url}"
+    "starHint": "★ KHUB huwa b'xejn. Jekk għenet, stilla tgħin lil ħaddieħor isibha: {url}"
   },
   "setup": {
     "title": "Twaqqif ta' KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radar bħalissa ma jeħtieġx stilla GitHub.",
       "forgotten": "L-awtorizzazzjoni tal-istilla tar-radar ġiet approvata.",
       "not_starred": "Għadna ma stajniex insibu l-istilla tiegħek. Star-repożitorju, imbagħad iċċekkja mill-ġdid.",
-      "recheckHint": "Żur https://github.com/cheaper-inference/OmniRoute, imbagħad run omniroute radar star --recheck.",
+      "recheckHint": "Żur https://github.com/cheaper-inference/KHUB, imbagħad run omniroute radar star --recheck.",
       "expired": "GitHub awtorizzazzjoni skadiet. Mexxi l-kmand mill-ġdid.",
       "denied": "GitHub awtorizzazzjoni ġiet miċħuda.",
       "tryLater": "Il-verifika tal-istilla tar-radar mhix disponibbli temporanjament. Erġa' pprova aktar tard.",

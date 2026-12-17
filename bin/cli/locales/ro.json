@@ -14,7 +14,7 @@
     "jsonOpt": "Ieșire ca JSON",
     "yesOpt": "Omite confirmarea",
     "positiveIntegerRequired": "Limita trebuie să fie un număr întreg pozitiv.",
-    "starHint": "★ OmniRoute este gratuit. Dacă a ajutat, o stea îi ajută pe alții să o găsească: {url}"
+    "starHint": "★ KHUB este gratuit. Dacă a ajutat, o stea îi ajută pe alții să o găsească: {url}"
   },
   "setup": {
     "title": "Configurare KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radarul nu necesită în prezent o stea GitHub.",
       "forgotten": "Autorizarea stelei radar a fost aprobată.",
       "not_starred": "Nu am putut găsi încă steaua ta. Marcați cu stea depozitul, apoi verificați din nou.",
-      "recheckHint": "Vizitați https://github.com/cheaper-inference/OmniRoute, apoi rulați omniroute radar star --recheck.",
+      "recheckHint": "Vizitați https://github.com/cheaper-inference/KHUB, apoi rulați omniroute radar star --recheck.",
       "expired": "autorizația GitHub a expirat. Rulați comanda din nou.",
       "denied": "autorizația GitHub a fost refuzată.",
       "tryLater": "Verificarea stelei radar este temporar indisponibilă. Încercați din nou mai târziu.",

@@ -14,7 +14,7 @@
     "jsonOpt": "JSON olarak çıktı",
     "yesOpt": "Onayı atla",
     "positiveIntegerRequired": "Limit pozitif bir tam sayı olmalıdır.",
-    "starHint": "★ OmniRoute ücretsizdir. Yardımcı olduysa, bir yıldız başkalarının onu bulmasına yardımcı olur: {url}"
+    "starHint": "★ KHUB ücretsizdir. Yardımcı olduysa, bir yıldız başkalarının onu bulmasına yardımcı olur: {url}"
   },
   "setup": {
     "title": "KHUB Kurulumu",
@@ -956,7 +956,7 @@
       "notRequired": "Radar şu anda GitHub yıldızına ihtiyaç duymuyor.",
       "forgotten": "Radar yıldızı yetkilendirmesi temizlendi.",
       "not_starred": "Henüz yıldızınızı bulamadık. Depoya yıldız ekleyin ve tekrar kontrol edin.",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, ziyaret edin ve ardından omniroute radar star --recheck çalıştırın.",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, ziyaret edin ve ardından omniroute radar star --recheck çalıştırın.",
       "expired": "GitHub yetkilendirmesinin süresi doldu. Komutu tekrar çalıştırın.",
       "denied": "GitHub yetkilendirmesi reddedildi.",
       "tryLater": "Radar yıldızı doğrulaması geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",

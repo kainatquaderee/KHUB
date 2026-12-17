@@ -1,14 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { SharedHoverCard, type SharedHoverCardState } from "@omniroute/ui-kit/hover-card";
+import { useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Progress } from "@omniroute/ui-kit/progress";
 import type { HealthAccount } from "./healthOverview";
 import {
   displayAccount,
   DISPLAY_COLORS,
   DISPLAY_LABELS,
-  isCooldownKind,
   type DisplayAccount,
 } from "./availabilityDisplay";
 import { useHealthText } from "./useHealthText";
@@ -41,7 +40,7 @@ function tooltipMessage(
 
 function TooltipStatus({ account }: { account: DisplayAccount }) {
   const { t, all, format, recovery } = useHealthText();
-  const cooling = isCooldownKind(account.kind);
+  const cooling = account.kind === "cd5" || account.kind === "cdw";
   const thresholdBlocked = account.reasons.some(
     (reason) =>
       reason.type === "quota" && (reason.percent ?? 0) > 0 && Number.isFinite(reason.cutoff)
@@ -118,98 +117,103 @@ function TooltipCells({ account }: { account: DisplayAccount }) {
           <div className="flex flex-wrap justify-between gap-2">
             <span>{windowLabel(cell)}</span>
             <span>
-              {cell.awaitingSync
-                ? t("healthAwaitingSync")
-                : cell.quotaUnknown
-                  ? t("tierUnknown")
-                  : format.number(cell.percent / 100, {
-                      style: "percent",
-                      maximumFractionDigits: 1,
-                    })}
-              {!cell.awaitingSync &&
-                (cell.resetAt
-                  ? ` · ${t("resetsIn")} ${recovery(cell.resetAt)}`
-                  : ` · ${t("healthRecoveryUnknown")}`)}
+              {format.number(cell.percent / 100, { style: "percent", maximumFractionDigits: 1 })}
+              {cell.resetAt
+                ? ` · ${t("resetsIn")} ${recovery(cell.resetAt)}`
+                : ` · ${t("healthRecoveryUnknown")}`}
             </span>
           </div>
           {/* Remaining quota: any visible fill is the success tone (an empty bar draws nothing). */}
-          {!cell.awaitingSync && !cell.quotaUnknown && (
-            <Progress
-              semantics="meter"
-              className="mt-1"
-              aria-label={windowLabel(cell)}
-              value={cell.percent}
-              tone="success"
-              animate={false}
-            />
-          )}
+          <Progress
+            className="mt-1"
+            aria-label={windowLabel(cell)}
+            value={cell.percent}
+            tone="success"
+            animate={false}
+          />
         </div>
       ))}
     </div>
   );
 }
 
-/** What the card says about one account (or one of its pools). */
-export function HealthAccountCardContent({
+function TooltipContent({
   account,
   label,
-  otherPools,
+  pools,
 }: {
-  account: HealthAccount | DisplayAccount;
+  account: DisplayAccount;
   label: string;
-  otherPools?: DisplayAccount[];
+  pools?: DisplayAccount[];
 }) {
   const { t, all, relative } = useHealthText();
-  const a = "kind" in account ? account : displayAccount(account);
   return (
     <>
       <div className="mb-[6px] flex items-center justify-between gap-2">
         <b>{label}</b>
         <span
-          className="shrink-0 rounded-full px-2 py-px text-2xs"
+          className="shrink-0 rounded-full px-2 py-px text-[11px]"
           style={{
-            color: DISPLAY_COLORS[a.kind],
-            background: `color-mix(in srgb, ${DISPLAY_COLORS[a.kind]} 13%, transparent)`,
+            color: DISPLAY_COLORS[account.kind],
+            background: `color-mix(in srgb, ${DISPLAY_COLORS[account.kind]} 13%, transparent)`,
           }}
         >
-          {all(DISPLAY_LABELS[a.kind])}
+          {all(DISPLAY_LABELS[account.kind])}
         </span>
       </div>
-      <TooltipStatus account={a} />
-      <TooltipPools pools={otherPools} />
-      <TooltipReasons account={a} />
-      <TooltipCells account={a} />
-      <p className="mt-2 text-xs text-text-muted">
-        {t("healthQuotaObserved", { time: relative(a.quotaObservedAt) })} ·{" "}
-        {t("healthRuntimeObserved", { time: relative(a.runtimeObservedAt) })} ·{" "}
+      <TooltipStatus account={account} />
+      <TooltipPools pools={pools} />
+      <TooltipReasons account={account} />
+      <TooltipCells account={account} />
+      <p className="mt-2 text-[11px] text-text-muted">
+        {t("healthQuotaObserved", { time: relative(account.quotaObservedAt) })} ·{" "}
+        {t("healthRuntimeObserved", { time: relative(account.runtimeObservedAt) })} ·{" "}
         {t("healthDetailsHint")}
       </p>
     </>
   );
 }
 
-/**
- * The one card the capsules of the overview share: the kit `SharedHoverCard` of
- * `useSharedHoverCard`, anchored to the capsule under the pointer or the keyboard focus. The kit
- * positions it, keeps it inside the viewport, and closes it on Escape or a press outside.
- * `children` returns the content for the value of the active capsule.
- */
 export default function HealthAccountTooltip({
-  card,
-  children,
+  id,
+  account,
+  label,
+  anchor,
+  otherPools,
 }: {
-  card: SharedHoverCardState;
-  children: (value: string) => ReactNode;
+  id: string;
+  account: HealthAccount | DisplayAccount;
+  label: string;
+  anchor: HTMLElement;
+  otherPools?: DisplayAccount[];
 }) {
-  return (
-    <SharedHoverCard
-      card={card}
-      align="start"
-      // The capsule points at the card with aria-describedby; the role says what it is.
+  const card = useRef<HTMLDivElement>(null);
+  const a = "kind" in account ? account : displayAccount(account);
+  useLayoutEffect(() => {
+    const position = () => {
+      if (!card.current) return;
+      const anchorBox = anchor.getBoundingClientRect(),
+        box = card.current.getBoundingClientRect();
+      card.current.style.left = `${Math.max(8, Math.min(anchorBox.left, window.innerWidth - box.width - 8))}px`;
+      card.current.style.top = `${Math.max(8, Math.min(anchorBox.bottom + 8, window.innerHeight - box.height - 8))}px`;
+    };
+    position();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+    };
+  }, [anchor, account]);
+  return createPortal(
+    <div
+      ref={card}
+      id={id}
       role="tooltip"
-      className="max-h-[calc(100vh-16px)] w-[330px] max-w-[calc(100vw-16px)] overflow-y-auto break-words px-3 py-[10px] text-xs text-text-main"
+      className="pointer-events-none fixed z-50 max-h-[calc(100vh-16px)] w-[330px] max-w-[calc(100vw-16px)] overflow-y-auto break-words rounded-[10px] border border-border bg-surface/95 px-3 py-[10px] text-xs text-text-main shadow-xl"
     >
-      {children}
-    </SharedHoverCard>
+      <TooltipContent account={a} label={label} pools={otherPools} />
+    </div>,
+    document.body
   );
 }

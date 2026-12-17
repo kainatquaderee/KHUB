@@ -14,7 +14,7 @@
     "jsonOpt": "ውጤቱን እንደ JSON አቅርብ",
     "yesOpt": "የማረጋገጫ ጥያቄውን ዝለል",
     "positiveIntegerRequired": "ገደቡ አዎንታዊ ኢንቲጀር መሆን አለበት።",
-    "starHint": "★ OmniRoute ነፃ ነው። ከረዳው፣ ኮከብ ሌሎች እንዲያገኟቸው ይረዳል {url}"
+    "starHint": "★ KHUB ነፃ ነው። ከረዳው፣ ኮከብ ሌሎች እንዲያገኟቸው ይረዳል {url}"
   },
   "setup": {
     "title": "የKHUB ማዋቀር",
@@ -956,7 +956,7 @@
       "notRequired": "ራዳር በአሁኑ ጊዜ GitHub ኮከብ አያስፈልገውም።",
       "forgotten": "የራዳር ኮከብ ፍቃድ ጸድቷል።",
       "not_starred": "ኮከብህን እስካሁን ማግኘት አልቻልንም። ማከማቻውን ኮከብ ያድርጉ፣ ከዚያ እንደገና ያረጋግጡ።",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, ን ይጎብኙ ከዚያ የ omniroute ራዳር ኮከብ --recheck ያሂዱ።",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, ን ይጎብኙ ከዚያ የ omniroute ራዳር ኮከብ --recheck ያሂዱ።",
       "expired": "GitHub ፍቃድ ጊዜው አልፎበታል። ትዕዛዙን እንደገና ያሂዱ.",
       "denied": "GitHub ፍቃድ ተከልክሏል።",
       "tryLater": "የራዳር ኮከብ ማረጋገጫ ለጊዜው አይገኝም። ቆይተው እንደገና ይሞክሩ።",

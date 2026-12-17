@@ -14,7 +14,7 @@
     "jsonOpt": "Tulosta JSON-muodossa",
     "yesOpt": "Ohita vahvistuspyyntö",
     "positiveIntegerRequired": "Rajan on oltava positiivinen kokonaisluku.",
-    "starHint": "★ OmniRoute on ilmainen. Jos se auttoi, tähti auttaa muita löytämään sen: {url}"
+    "starHint": "★ KHUB on ilmainen. Jos se auttoi, tähti auttaa muita löytämään sen: {url}"
   },
   "setup": {
     "title": "KHUB-asennus",
@@ -956,7 +956,7 @@
       "notRequired": "Tutka ei tällä hetkellä vaadi GitHub -tähteä.",
       "forgotten": "Tutkatähtien valtuutus poistettu.",
       "not_starred": "Emme löytäneet tähteäsi vielä. Merkitse arkisto tähdellä ja tarkista sitten uudelleen.",
-      "recheckHint": "Vieraile https://github.com/cheaper-inference/OmniRoute, ja suorita sitten omniroute radar star --recheck.",
+      "recheckHint": "Vieraile https://github.com/cheaper-inference/KHUB, ja suorita sitten omniroute radar star --recheck.",
       "expired": "GitHub -valtuutus vanhentunut. Suorita komento uudelleen.",
       "denied": "GitHub -lupa evättiin.",
       "tryLater": "Tutkatähtivahvistus ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.",

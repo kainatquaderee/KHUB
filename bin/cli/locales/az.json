@@ -14,7 +14,7 @@
     "jsonOpt": "JSON formatında çıxış",
     "yesOpt": "Təsdiq sorğusunu keç",
     "positiveIntegerRequired": "Limit müsbət tam ədəd olmalıdır.",
-    "starHint": "★ OmniRoute pulsuzdur. Əgər kömək etdisə, ulduz başqalarına onu tapmağa kömək edir: {url}"
+    "starHint": "★ KHUB pulsuzdur. Əgər kömək etdisə, ulduz başqalarına onu tapmağa kömək edir: {url}"
   },
   "setup": {
     "title": "KHUB Quraşdırılması",
@@ -956,7 +956,7 @@
       "notRequired": "Hazırda radara GitHub ulduzu tələb olunmur.",
       "forgotten": "Radar ulduzunun icazəsi silindi.",
       "not_starred": "Ulduzu hələ tapa bilmədik. Repozitoriyaya ulduz qoyun, sonra yenidən yoxlayın.",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, baş çəkin, sonra omniroute radar star --recheck işə salın.",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, baş çəkin, sonra omniroute radar star --recheck işə salın.",
       "expired": "GitHub icazə müddəti bitdi. Komandanı yenidən işə salın.",
       "denied": "GitHub icazəsi rədd edildi.",
       "tryLater": "Radar ulduzunun yoxlanılması müvəqqəti olaraq əlçatan deyil. Daha sonra yenidən cəhd edin.",

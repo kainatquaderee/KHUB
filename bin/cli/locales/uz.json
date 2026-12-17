@@ -14,7 +14,7 @@
     "jsonOpt": "JSON formatida chiqarish",
     "yesOpt": "Tasdiqlash so‘rovini o‘tkazib yuborish",
     "positiveIntegerRequired": "Limit musbat butun son boʻlishi kerak.",
-    "starHint": "★ OmniRoute bepul. Agar u yordam bergan bo'lsa, yulduz boshqalarga uni topishga yordam beradi: {url}"
+    "starHint": "★ KHUB bepul. Agar u yordam bergan bo'lsa, yulduz boshqalarga uni topishga yordam beradi: {url}"
   },
   "setup": {
     "title": "KHUB sozlamalari",
@@ -956,7 +956,7 @@
       "notRequired": "Radar hozirda GitHub yulduzini talab qilmaydi.",
       "forgotten": "Radar yulduzi ruxsati tozalandi.",
       "not_starred": "Yulduzingizni hali topa olmadik. Repozitoriyni yulduzcha bilan belgilang, keyin yana tekshiring.",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, tashrif buyuring, keyin omniroute radar star --recheck ishga tushiring.",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, tashrif buyuring, keyin omniroute radar star --recheck ishga tushiring.",
       "expired": "GitHub avtorizatsiya muddati tugadi. Buyruqni qayta ishga tushiring.",
       "denied": "GitHub ruxsati rad etildi.",
       "tryLater": "Radar yulduzini tekshirish vaqtincha ishlamayapti. Keyinroq qayta urinib ko‘ring.",

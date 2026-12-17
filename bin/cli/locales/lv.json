@@ -14,7 +14,7 @@
     "jsonOpt": "Izvade JSON formātā",
     "yesOpt": "Izlaist apstiprinājuma pieprasījumu",
     "positiveIntegerRequired": "Ierobežojumam ir jābūt pozitīvam veselam skaitlim.",
-    "starHint": "★ OmniRoute ir bezmaksas. Ja tas palīdzēja, zvaigzne palīdz citiem to atrast: {url}"
+    "starHint": "★ KHUB ir bezmaksas. Ja tas palīdzēja, zvaigzne palīdz citiem to atrast: {url}"
   },
   "setup": {
     "title": "KHUB iestatīšana",
@@ -956,7 +956,7 @@
       "notRequired": "Pašlaik radaram nav nepieciešama GitHub zvaigzne.",
       "forgotten": "Radara zvaigznes autorizācija ir notīrīta.",
       "not_starred": "Mēs vēl nevarējām atrast jūsu zvaigzni. Atzīmējiet repozitoriju ar zvaigznīti un pēc tam pārbaudiet vēlreiz.",
-      "recheckHint": "Apmeklējiet vietni https://github.com/cheaper-inference/OmniRoute, pēc tam palaidiet omniroute radar star --recheck.",
+      "recheckHint": "Apmeklējiet vietni https://github.com/cheaper-inference/KHUB, pēc tam palaidiet omniroute radar star --recheck.",
       "expired": "GitHub pilnvaras termiņš ir beidzies. Palaidiet komandu vēlreiz.",
       "denied": "GitHub atļauja tika liegta.",
       "tryLater": "Radara zvaigznes verifikācija īslaicīgi nav pieejama. Vēlāk mēģiniet vēlreiz.",

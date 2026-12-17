@@ -30,7 +30,8 @@ import {
 } from "@/lib/db/providers";
 import { getDbInstance } from "@/lib/db/core";
 import { getRecentEgressIpForConnection, EGRESS_IP_LOOKUP_WINDOW_MS } from "@/lib/db/proxyLogs";
-import { validateApiKey } from "@/lib/db/apiKeys";
+import { validateApiKey, type ApiKeyLookupOptions } from "@/lib/db/apiKeys";
+import { isSystemApiKeySecret } from "@/lib/db/apiKeys/systemKey";
 import {
   getActiveExclusiveConnectionLease,
   hashLeaseOwnerId,
@@ -87,7 +88,7 @@ import {
   persistAntigravityFamilyCooldownIfQuota,
 } from "@omniroute/open-sse/services/antigravityFamilyCooldown.ts";
 import { markQuotaPreflightAccountUnavailable } from "./quotaPreflightUnavailable.ts";
-import { buildNoAuthModelCooldown, pauseCooldownIfPaused } from "./noAuthModelCooldown.ts";
+import { buildSyntheticModelCooldown, pauseCooldownIfPaused } from "./noAuthModelCooldown.ts";
 import { isRequestShapeError } from "./requestShape.ts";
 import { getCreditsMode } from "@omniroute/open-sse/services/antigravityCredits.ts";
 import { preferAntigravityConnectionsWithStoredProject } from "@omniroute/open-sse/services/antigravityProjectPersistence.ts";
@@ -136,8 +137,10 @@ import {
 import { syncHealthFromDB, type KeyHealth } from "@omniroute/open-sse/services/apiKeyRotator.ts";
 import {
   classifyProviderError,
+  isAntigravityAccountVerificationRequired,
   PROVIDER_ERROR_TYPES,
 } from "@omniroute/open-sse/services/errorClassifier.ts";
+import { isVertexSharedCapacity429 } from "@omniroute/open-sse/services/vertexSharedCapacity.ts";
 import { resolveTerminalConnectionStatus, isPassiveCodex } from "./authTerminalStatus.ts";
 import {
   ALIBABA_FREE_DRAINED_LOCK_MS,
@@ -165,6 +168,11 @@ import {
   NOAUTH_PROVIDERS,
   WEB_COOKIE_PROVIDERS,
 } from "@/shared/constants/providers";
+import {
+  filterCodexPlanEligible,
+  isCodexPaidOnlyModel,
+} from "@omniroute/open-sse/services/codexPlanEligibility.ts";
+import { isMediaServiceEnabled, type ConnectionMediaKind } from "@/shared/constants/serviceKinds";
 import { isModelExcludedByConnection } from "@/domain/connectionModelRules";
 import {
   isRequestedModelAdvertised,
@@ -299,6 +307,38 @@ function isTerminalConnectionStatusForModel(
     return false;
   }
   return true;
+}
+
+/** Narrow a view pool to the connections that enabled this media service kind. */
+function filterConnectionsForServiceKind(
+  connections: ProviderConnectionView[],
+  kind?: ConnectionMediaKind
+): ProviderConnectionView[] {
+  if (!kind) return connections;
+  return connections.filter((conn) => isMediaServiceEnabled(conn.providerSpecificData, kind));
+}
+
+/**
+ * True when the active Codex pool (narrowed by an API key's `allowedConnections`) is
+ * non-empty and every account is plan-ineligible for the paid-only `requestedModel`.
+ * Lets a caller explain an empty credential result as "needs a paid plan" instead of
+ * "no credentials".
+ */
+export async function isCodexPoolPlanIneligibleForModel(
+  requestedModel: string | null | undefined,
+  allowedConnections: string[] | null = null,
+  serviceKind?: ConnectionMediaKind
+): Promise<boolean> {
+  if (!isCodexPaidOnlyModel(requestedModel)) return false;
+  const rows = await getCachedRawProviderConnections({ provider: "codex", isActive: true });
+  const active = filterConnectionsForServiceKind(
+    (Array.isArray(rows) ? rows : []).map(createLazyConnectionView),
+    serviceKind
+  );
+  const pool = allowedConnections?.length
+    ? active.filter((connection) => allowedConnections.includes(connection.id))
+    : active;
+  return pool.length > 0 && filterCodexPlanEligible("codex", pool, requestedModel).length === 0;
 }
 
 export { resolveQuotaLimitPolicy, evaluateQuotaLimitPolicy } from "./quotaLimitPolicy";
@@ -949,7 +989,7 @@ export async function getProviderCredentials(
           // Not-found style locks stay a plain "no credentials"; any other lock is a
           // temporary cooldown that the chat handler can wait out or answer with a 429.
           return isRetryableModelLockoutReason(modelLockout.reason)
-            ? buildNoAuthModelCooldown(
+            ? buildSyntheticModelCooldown(
                 resolvedId,
                 requestedModel!,
                 modelLockout,
@@ -2443,6 +2483,8 @@ export async function markAccountUnavailable(
     avalancheCooldownMs?: number;
     suppressFallback?: boolean;
     structuredError?: { code?: string | null; type?: string | null } | null;
+    /** Parsed upstream error body; `errorText` is only the extracted message. */
+    upstreamErrorBody?: unknown;
   } = {}
 ) {
   // Preserve the transport's original 429; cooling Opus would hide the cause and
@@ -2508,6 +2550,24 @@ export async function markAccountUnavailable(
         "AUTH",
         `${connectionId.slice(0, 8)} terminal status=${conn.testStatus}, skipping cooldown overwrite`
       );
+      return { shouldFallback: true, cooldownMs: 0 };
+    }
+
+    if (
+      status === 403 &&
+      isAntigravityAccountVerificationRequired(provider, options.upstreamErrorBody, errorText)
+    ) {
+      const { handleProjectRouteFailure } =
+        await import("@omniroute/open-sse/handlers/chatCore/projectRouteFailure.ts");
+      await handleProjectRouteFailure({
+        provider,
+        connectionId,
+        statusCode: status,
+        persistentMessage: "Antigravity account verification required",
+        message: errorText,
+        upstreamErrorBody: options.upstreamErrorBody,
+        targetModel: model ?? "",
+      });
       return { shouldFallback: true, cooldownMs: 0 };
     }
 
@@ -2596,7 +2656,7 @@ export async function markAccountUnavailable(
     // "does not have permission to access this model"), which can be an ACCOUNT-scoped
     // entitlement gap (PRO vs free tier) rather than a provider-wide unsupported model — those
     // must keep rotating to other accounts normally.
-    if (isProviderModelUnsupported400(status, errorText)) {
+    if (isProviderModelUnsupported400(status, errorText, provider, options.structuredError?.code)) {
       lockCopilotModelNotSupported(provider, connectionId, model, errorText);
       log.info(
         "AUTH",
@@ -2624,6 +2684,15 @@ export async function markAccountUnavailable(
       null,
       await resolveDailyResetForProvider(provider)
     );
+
+    // Shared Vertex capacity is not this account's fault: no model lock, no connection cooldown.
+    if (isVertexSharedCapacity429(provider, status, errorText, options.upstreamErrorBody)) {
+      log.info(
+        "AUTH",
+        `${connectionId.slice(0, 8)} ${provider} shared-capacity 429 — no cooldown, trying the next account`
+      );
+      return { shouldFallback: true, cooldownMs: 0 };
+    }
 
     // T-PROBE: probe-origin failures (model test-all) must never remove the
     // connection from the pool. Record the failure for visibility but leave
@@ -2657,7 +2726,13 @@ export async function markAccountUnavailable(
     if (
       provider &&
       model &&
-      isModelScopedAccessDenial(provider, status, errorText, options.structuredError)
+      isModelScopedAccessDenial(
+        provider,
+        status,
+        errorText,
+        options.structuredError,
+        options.upstreamErrorBody
+      )
     ) {
       lockModel(provider, connectionId, model, "model_not_found", COOLDOWN_MS.notFound);
       return { shouldFallback: true, cooldownMs: 0 };
@@ -3531,12 +3606,14 @@ export function extractApiKey(request: AuthRequestLike, opts?: { allowUrl?: bool
  * persistent passthrough keys that always validate, surviving Docker
  * restarts and backup restores without DB dependency.
  */
-export async function isValidApiKey(apiKey: string) {
-  if (!apiKey) return false;
+export async function isValidApiKey(apiKey: string, options?: ApiKeyLookupOptions) {
+  // The internal system key is not an operator credential: it only ever authenticates
+  // OmniRoute's own loopback calls, never an inbound bearer (GHSA-66vh-35g3-78qv).
+  if (!apiKey || isSystemApiKeySecret(apiKey)) return false;
 
   // Persistent env-var key — always valid regardless of DB state (#1350)
   const envKey = process.env.OMNIROUTE_API_KEY || process.env.ROUTER_API_KEY;
   if (envKey && timingSafeCompare(apiKey, envKey)) return true;
 
-  return await validateApiKey(apiKey);
+  return await validateApiKey(apiKey, options);
 }

@@ -14,7 +14,7 @@
     "jsonOpt": "Toa matokeo kama JSON",
     "yesOpt": "Ruka kidokezo cha uthibitishaji",
     "positiveIntegerRequired": "Kikomo lazima kiwe nambari kamili chanya.",
-    "starHint": "★ OmniRoute ni bure. Ikiwa ilisaidia, nyota husaidia wengine kuipata: {url}"
+    "starHint": "★ KHUB ni bure. Ikiwa ilisaidia, nyota husaidia wengine kuipata: {url}"
   },
   "setup": {
     "title": "Usanidi wa KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Rada kwa sasa haihitaji nyota GitHub.",
       "forgotten": "Uidhinishaji wa nyota ya rada umefutwa.",
       "not_starred": "Hatukuweza kupata nyota yako bado. Weka nyota kwenye hazina, kisha uangalie tena.",
-      "recheckHint": "Tembelea https://github.com/cheaper-inference/OmniRoute, kisha endesha nyota ya rada ya omniroute --recheck.",
+      "recheckHint": "Tembelea https://github.com/cheaper-inference/KHUB, kisha endesha nyota ya rada ya omniroute --recheck.",
       "expired": "uidhinishaji wa GitHub umekwisha. Endesha amri tena.",
       "denied": "idhini ya GitHub ilikataliwa.",
       "tryLater": "Uthibitishaji wa nyota ya rada haupatikani kwa sasa. Jaribu tena baadaye.",

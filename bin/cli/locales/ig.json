@@ -14,7 +14,7 @@
     "jsonOpt": "Wepụta dị ka JSON",
     "yesOpt": "Mafee ajụjụ nkwenye",
     "positiveIntegerRequired": "Oke ga-abụrịrị ọnụọgụ zuru ezu karịrị efu.",
-    "starHint": "★ OmniRoute bụ n'efu. Ọ bụrụ na o nyere aka, kpakpando na-enyere ndị ọzọ aka ịchọta ya: {url}"
+    "starHint": "★ KHUB bụ n'efu. Ọ bụrụ na o nyere aka, kpakpando na-enyere ndị ọzọ aka ịchọta ya: {url}"
   },
   "setup": {
     "title": "Ntọala KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Rada ugbu a anaghị achọ kpakpando GitHub.",
       "forgotten": "A kpochapụrụ ikike kpakpando radar.",
       "not_starred": "Anyị enweghị ike ịhụ kpakpando gị. Kpatụ ebe nchekwa ahụ, wee lelee ọzọ.",
-      "recheckHint": "Gaa na https://github.com/cheaper-inference/OmniRoute, wee mee omniroute radar star --recheck.",
+      "recheckHint": "Gaa na https://github.com/cheaper-inference/KHUB, wee mee omniroute radar star --recheck.",
       "expired": "ikike GitHub kubiela. Gbaa iwu ahụ ọzọ.",
       "denied": "ajụrụ ikike GitHub.",
       "tryLater": "Nnwale kpakpando radar adịghị nwa oge. Gbalịa ọzọ ma emechaa.",

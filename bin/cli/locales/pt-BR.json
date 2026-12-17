@@ -14,7 +14,7 @@
     "jsonOpt": "Saída em JSON",
     "yesOpt": "Pular confirmação",
     "positiveIntegerRequired": "O limite deve ser um número inteiro positivo.",
-    "starHint": "★ OmniRoute é gratuito. Se ajudou, uma estrela ajuda outros a encontrá-lo: {url}"
+    "starHint": "★ KHUB é gratuito. Se ajudou, uma estrela ajuda outros a encontrá-lo: {url}"
   },
   "setup": {
     "title": "Configuração do KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Atualmente, o radar não requer uma estrela GitHub.",
       "forgotten": "Autorização de estrela de radar cancelada.",
       "not_starred": "Ainda não conseguimos encontrar sua estrela. Marque o repositório com estrela e verifique novamente.",
-      "recheckHint": "Visite https://github.com/cheaper-inference/OmniRoute, e execute omniroute radar star --recheck.",
+      "recheckHint": "Visite https://github.com/cheaper-inference/KHUB, e execute omniroute radar star --recheck.",
       "expired": "A autorização GitHub expirou. Execute o comando novamente.",
       "denied": "A autorização GitHub foi negada.",
       "tryLater": "A verificação de estrelas do radar está temporariamente indisponível. Tente novamente mais tarde.",

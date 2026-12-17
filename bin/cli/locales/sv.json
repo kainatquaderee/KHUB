@@ -14,7 +14,7 @@
     "jsonOpt": "Utdata som JSON",
     "yesOpt": "Hoppa över bekräftelse",
     "positiveIntegerRequired": "Gränsen måste vara ett positivt heltal.",
-    "starHint": "★ OmniRoute är gratis. Om det hjälpte, hjälper en stjärna andra att hitta den: {url}"
+    "starHint": "★ KHUB är gratis. Om det hjälpte, hjälper en stjärna andra att hitta den: {url}"
   },
   "setup": {
     "title": "KHUB-konfiguration",
@@ -956,7 +956,7 @@
       "notRequired": "Radar kräver för närvarande ingen GitHub stjärna.",
       "forgotten": "Radarstjärna auktorisering rensad.",
       "not_starred": "Vi kunde inte hitta din stjärna ännu. Stjärnmärk arkivet och kontrollera sedan igen.",
-      "recheckHint": "Besök https://github.com/cheaper-inference/OmniRoute, och kör sedan omniroute radar star --recheck.",
+      "recheckHint": "Besök https://github.com/cheaper-inference/KHUB, och kör sedan omniroute radar star --recheck.",
       "expired": "GitHub -auktorisering har löpt ut. Kör kommandot igen.",
       "denied": "GitHub -tillstånd nekades.",
       "tryLater": "Radarstjärneverifiering är för tillfället inte tillgänglig. Försök igen senare.",

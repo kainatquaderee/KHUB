@@ -14,7 +14,7 @@
     "jsonOpt": "ส่งออกเป็น JSON",
     "yesOpt": "ข้ามการยืนยัน",
     "positiveIntegerRequired": "ขีดจำกัดต้องเป็นจำนวนเต็มบวก",
-    "starHint": "★ OmniRoute ฟรี ถ้ามันช่วยได้ ดาวก็จะช่วยให้คนอื่นค้นพบมัน: {url}"
+    "starHint": "★ KHUB ฟรี ถ้ามันช่วยได้ ดาวก็จะช่วยให้คนอื่นค้นพบมัน: {url}"
   },
   "setup": {
     "title": "ตั้งค่า KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "ขณะนี้เรดาร์ไม่ต้องการดาว GitHub",
       "forgotten": "ผ่านการอนุมัติดาวเรดาร์แล้ว",
       "not_starred": "เรายังไม่พบดาวของคุณ ติดดาวพื้นที่เก็บข้อมูล จากนั้นตรวจสอบอีกครั้ง",
-      "recheckHint": "ไปที่ https://github.com/cheaper-inference/OmniRoute, จากนั้นเรียกใช้ omniroute Radar Star --recheck",
+      "recheckHint": "ไปที่ https://github.com/cheaper-inference/KHUB, จากนั้นเรียกใช้ omniroute Radar Star --recheck",
       "expired": "การอนุญาต GitHub หมดอายุแล้ว รันคำสั่งอีกครั้ง",
       "denied": "การอนุญาต GitHub ถูกปฏิเสธ",
       "tryLater": "การตรวจสอบดาวเรดาร์ไม่สามารถใช้งานได้ชั่วคราว ลองอีกครั้งในภายหลัง",

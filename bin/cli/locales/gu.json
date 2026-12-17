@@ -14,7 +14,7 @@
     "jsonOpt": "JSON તરીકે આઉટપુટ કરો",
     "yesOpt": "પુષ્ટિકરણ પ્રોમ્પ્ટ છોડો",
     "positiveIntegerRequired": "મર્યાદા સકારાત્મક પૂર્ણાંક હોવી જોઈએ.",
-    "starHint": "★ OmniRoute મફત છે. જો તે મદદ કરે છે, તો સ્ટાર અન્ય લોકોને તે શોધવામાં મદદ કરે છે: {url}"
+    "starHint": "★ KHUB મફત છે. જો તે મદદ કરે છે, તો સ્ટાર અન્ય લોકોને તે શોધવામાં મદદ કરે છે: {url}"
   },
   "setup": {
     "title": "KHUB સેટઅપ",
@@ -956,7 +956,7 @@
       "notRequired": "રડારને હાલમાં GitHub સ્ટારની જરૂર નથી.",
       "forgotten": "રડાર સ્ટાર અધિકૃતતા સાફ.",
       "not_starred": "અમે હજી તમારો સ્ટાર શોધી શક્યા નથી. રીપોઝીટરીને સ્ટાર કરો, પછી ફરી તપાસો.",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, ની મુલાકાત લો પછી omniroute રડાર સ્ટાર --recheck ચલાવો.",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, ની મુલાકાત લો પછી omniroute રડાર સ્ટાર --recheck ચલાવો.",
       "expired": "GitHub અધિકૃતતા સમાપ્ત. આદેશ ફરીથી ચલાવો.",
       "denied": "GitHub અધિકૃતતા નકારી હતી.",
       "tryLater": "રડાર સ્ટાર ચકાસણી અસ્થાયી રૂપે અનુપલબ્ધ છે. પછીથી ફરી પ્રયાસ કરો.",

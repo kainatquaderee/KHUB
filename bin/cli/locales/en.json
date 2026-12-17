@@ -14,7 +14,7 @@
     "jsonOpt": "Output as JSON",
     "yesOpt": "Skip confirmation prompt",
     "positiveIntegerRequired": "Limit must be a positive integer.",
-    "starHint": "★ OmniRoute is free. If it helped, a star helps others find it: {url}"
+    "starHint": "★ KHUB is free. If it helped, a star helps others find it: {url}"
   },
   "setup": {
     "title": "KHUB Setup",
@@ -956,7 +956,7 @@
       "notRequired": "Radar currently does not require a GitHub star.",
       "forgotten": "Radar star authorization cleared.",
       "not_starred": "We could not find your star yet. Star the repository, then check again.",
-      "recheckHint": "Visit https://github.com/cheaper-inference/OmniRoute, then run omniroute radar star --recheck.",
+      "recheckHint": "Visit https://github.com/cheaper-inference/KHUB, then run omniroute radar star --recheck.",
       "expired": "GitHub authorization expired. Run the command again.",
       "denied": "GitHub authorization was denied.",
       "tryLater": "Radar star verification is temporarily unavailable. Try again later.",

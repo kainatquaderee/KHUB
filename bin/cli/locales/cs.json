@@ -14,7 +14,7 @@
     "jsonOpt": "Výstup jako JSON",
     "yesOpt": "Přeskočit potvrzení",
     "positiveIntegerRequired": "Limit musí být kladné celé číslo.",
-    "starHint": "★ OmniRoute je zdarma. Pokud to pomohlo, hvězda pomůže ostatním to najít: {url}"
+    "starHint": "★ KHUB je zdarma. Pokud to pomohlo, hvězda pomůže ostatním to najít: {url}"
   },
   "setup": {
     "title": "Nastavení KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radar v současné době nevyžaduje hvězdu GitHub.",
       "forgotten": "Autorizace radarové hvězdy byla vymazána.",
       "not_starred": "Vaši hvězdu se nám zatím nepodařilo najít. Spusťte úložiště a poté znovu zkontrolujte.",
-      "recheckHint": "Navštivte https://github.com/cheaper-inference/OmniRoute, a poté spusťte omniroute radar star --recheck.",
+      "recheckHint": "Navštivte https://github.com/cheaper-inference/KHUB, a poté spusťte omniroute radar star --recheck.",
       "expired": "Platnost autorizace GitHub vypršela. Spusťte příkaz znovu.",
       "denied": "autorizace GitHub byla zamítnuta.",
       "tryLater": "Ověření radarovou hvězdičkou je dočasně nedostupné. Zkuste to znovu později.",

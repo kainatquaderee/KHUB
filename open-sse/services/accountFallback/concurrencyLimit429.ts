@@ -21,7 +21,13 @@ export const CONCURRENCY_LIMITED_REASON = "concurrency_limited";
 // import cycle: accountFallback imports this module).
 type RetryHint = {
   retryAfterMs: number;
-  provenance: "header" | "google_rpc_retry_info" | "body_absolute" | "body";
+  provenance:
+    | "header"
+    | "google_rpc_retry_info"
+    | "body"
+    | "body_structured"
+    | "body_iso_reset"
+    | "body_absolute";
 };
 
 export function buildConcurrencyLimitFallback(

@@ -14,7 +14,7 @@
     "jsonOpt": "JSON হিসেবে আউটপুট দিন",
     "yesOpt": "নিশ্চিতকরণের প্রম্পট এড়িয়ে যান",
     "positiveIntegerRequired": "সীমা একটি ধনাত্মক পূর্ণসংখ্যা হতে হবে।",
-    "starHint": "★ OmniRoute বিনামূল্যে। যদি এটি সাহায্য করে, একটি তারকা অন্যদের এটি খুঁজে পেতে সাহায্য করে: {url}"
+    "starHint": "★ KHUB বিনামূল্যে। যদি এটি সাহায্য করে, একটি তারকা অন্যদের এটি খুঁজে পেতে সাহায্য করে: {url}"
   },
   "setup": {
     "title": "KHUB সেটআপ",
@@ -956,7 +956,7 @@
       "notRequired": "রাডারে বর্তমানে একটি GitHub তারকা প্রয়োজন নেই।",
       "forgotten": "রাডার তারকা অনুমোদন সাফ করা হয়েছে।",
       "not_starred": "আমরা এখনও আপনার তারকা খুঁজে পাইনি. সংগ্রহস্থল স্টার করুন, তারপর আবার চেক করুন।",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute, এ যান তারপর omniroute রাডার স্টার --recheck চালান।",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB, এ যান তারপর omniroute রাডার স্টার --recheck চালান।",
       "expired": "GitHub অনুমোদনের মেয়াদ শেষ। আবার কমান্ড চালান।",
       "denied": "GitHub অনুমোদন অস্বীকার করা হয়েছে.",
       "tryLater": "রাডার তারকা যাচাইকরণ সাময়িকভাবে অনুপলব্ধ। পরে আবার চেষ্টা করুন.",

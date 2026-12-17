@@ -14,7 +14,7 @@
     "jsonOpt": "Ṣe àbájáde gẹ́gẹ́ bí JSON",
     "yesOpt": "Fo ìbéèrè ìmúdájú",
     "positiveIntegerRequired": "Iye ààlà gbọ́dọ̀ jẹ́ odidi nọ́ńbà rere.",
-    "starHint": "★ OmniRoute jẹ ọfẹ. Ti o ba ṣe iranlọwọ, irawọ kan ṣe iranlọwọ fun awọn miiran lati wa: {url}"
+    "starHint": "★ KHUB jẹ ọfẹ. Ti o ba ṣe iranlọwọ, irawọ kan ṣe iranlọwọ fun awọn miiran lati wa: {url}"
   },
   "setup": {
     "title": "Ìṣètò KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Rada lọwọlọwọ ko nilo irawọ GitHub kan.",
       "forgotten": "Aṣẹ irawo Rada ti nso.",
       "not_starred": "A ko le ri irawọ rẹ sibẹsibẹ. Star ibi ipamọ, lẹhinna ṣayẹwo lẹẹkansi.",
-      "recheckHint": "Ṣabẹwo https://github.com/cheaper-inference/OmniRoute, lẹhinna ṣiṣe irawọ radar omniroute --recheck.",
+      "recheckHint": "Ṣabẹwo https://github.com/cheaper-inference/KHUB, lẹhinna ṣiṣe irawọ radar omniroute --recheck.",
       "expired": "GitHub ašẹ ti pari. Ṣiṣe aṣẹ naa lẹẹkansi.",
       "denied": "GitHub ti kọ aṣẹ.",
       "tryLater": "Ijẹrisi irawọ Rada ko si fun igba diẹ. Gbiyanju lẹẹkansi nigbamii.",

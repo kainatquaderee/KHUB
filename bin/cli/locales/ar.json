@@ -14,7 +14,7 @@
     "jsonOpt": "إخراج بتنسيق JSON",
     "yesOpt": "تخطي رسالة التأكيد",
     "positiveIntegerRequired": "يجب أن يكون الحد عددًا صحيحًا موجبًا.",
-    "starHint": "★ OmniRoute مجاني. إذا كان ذلك مفيدًا، فإن النجم يساعد الآخرين في العثور عليه: {url}"
+    "starHint": "★ KHUB مجاني. إذا كان ذلك مفيدًا، فإن النجم يساعد الآخرين في العثور عليه: {url}"
   },
   "setup": {
     "title": "إعداد KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "الرادار حاليا لا يتطلب نجمة GitHub.",
       "forgotten": "تم مسح ترخيص نجمة الرادار.",
       "not_starred": "لم نتمكن من العثور على نجمك بعد. قم بتمييز المستودع بنجمة، ثم تحقق مرة أخرى.",
-      "recheckHint": "قم بزيارة https://github.com/cheaper-inference/OmniRoute, ثم قم بتشغيل رادار Omniroute Star --recheck.",
+      "recheckHint": "قم بزيارة https://github.com/cheaper-inference/KHUB, ثم قم بتشغيل رادار Omniroute Star --recheck.",
       "expired": "انتهت صلاحية ترخيص GitHub. قم بتشغيل الأمر مرة أخرى.",
       "denied": "تم رفض ترخيص GitHub.",
       "tryLater": "التحقق من نجمة الرادار غير متاح مؤقتًا. حاول مرة أخرى لاحقًا.",

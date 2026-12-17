@@ -64,8 +64,10 @@ if (PHASE === "write" || PHASE === "restore" || PHASE === "sixdays" || PHASE ===
         assert.equal(info!.failureCount, 2, "failure count must survive restart");
         assert.equal(info!.reason, "quota_exhausted");
         const expectedRemaining = PHASE === "restore" ? 6 * DAY + 23 * HOUR : DAY;
+        // Tolerance absorbs the wall clock the four subprocesses spend booting (seconds,
+        // more under parallel CI load) — it must never hide a real drift (hours).
         assert.ok(
-          Math.abs(info!.remainingMs - expectedRemaining) < 5_000,
+          Math.abs(info!.remainingMs - expectedRemaining) < 60_000,
           `remaining should be ~${PHASE === "restore" ? "6d23h" : "1d"} at ${PHASE}, got ${info!.remainingMs}`
         );
         assert.equal(

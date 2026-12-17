@@ -14,7 +14,7 @@
     "jsonOpt": "Ausgabe als JSON",
     "yesOpt": "Bestätigung überspringen",
     "positiveIntegerRequired": "Der Grenzwert muss eine positive ganze Zahl sein.",
-    "starHint": "★ OmniRoute ist kostenlos. Wenn es geholfen hat, hilft ein Stern anderen, es zu finden: {url}"
+    "starHint": "★ KHUB ist kostenlos. Wenn es geholfen hat, hilft ein Stern anderen, es zu finden: {url}"
   },
   "setup": {
     "title": "KHUB-Einrichtung",
@@ -956,7 +956,7 @@
       "notRequired": "Für Radar ist derzeit kein GitHub Stern erforderlich.",
       "forgotten": "Radarstern-Autorisierung freigegeben.",
       "not_starred": "Wir konnten Ihren Stern noch nicht finden. Starten Sie das Repository und überprüfen Sie es erneut.",
-      "recheckHint": "Besuchen Sie https://github.com/cheaper-inference/OmniRoute, und führen Sie dann Omniroute Radar Star --recheck aus.",
+      "recheckHint": "Besuchen Sie https://github.com/cheaper-inference/KHUB, und führen Sie dann Omniroute Radar Star --recheck aus.",
       "expired": "GitHub -Autorisierung abgelaufen. Führen Sie den Befehl erneut aus.",
       "denied": "GitHub Autorisierung wurde verweigert.",
       "tryLater": "Die Radarsternüberprüfung ist vorübergehend nicht verfügbar. Versuchen Sie es später noch einmal.",

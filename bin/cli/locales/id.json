@@ -14,7 +14,7 @@
     "jsonOpt": "Keluaran sebagai JSON",
     "yesOpt": "Lewati konfirmasi",
     "positiveIntegerRequired": "Batas harus berupa bilangan bulat positif.",
-    "starHint": "★ OmniRoute gratis. Jika membantu, bintang membantu orang lain menemukannya: {url}"
+    "starHint": "★ KHUB gratis. Jika membantu, bintang membantu orang lain menemukannya: {url}"
   },
   "setup": {
     "title": "Penyiapan KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Radar saat ini tidak memerlukan bintang GitHub.",
       "forgotten": "Otorisasi bintang radar dihapus.",
       "not_starred": "Kami belum dapat menemukan bintang Anda. Bintangi repositori, lalu periksa lagi.",
-      "recheckHint": "Kunjungi https://github.com/cheaper-inference/OmniRoute, lalu jalankan omniroute radar star --recheck.",
+      "recheckHint": "Kunjungi https://github.com/cheaper-inference/KHUB, lalu jalankan omniroute radar star --recheck.",
       "expired": "otorisasi GitHub kedaluwarsa. Jalankan perintah lagi.",
       "denied": "otorisasi GitHub ditolak.",
       "tryLater": "Verifikasi bintang radar untuk sementara tidak tersedia. Coba lagi nanti.",

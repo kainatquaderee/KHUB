@@ -14,7 +14,7 @@
     "jsonOpt": "JSON formátumú kimenet",
     "yesOpt": "Megerősítés kihagyása",
     "positiveIntegerRequired": "A limitnek pozitív egész számnak kell lennie.",
-    "starHint": "★ OmniRoute ingyenes. Ha segített, egy csillag segít másoknak megtalálni: {url}"
+    "starHint": "★ KHUB ingyenes. Ha segített, egy csillag segít másoknak megtalálni: {url}"
   },
   "setup": {
     "title": "KHUB beállítása",
@@ -956,7 +956,7 @@
       "notRequired": "A radarhoz jelenleg nincs szükség GitHub csillagra.",
       "forgotten": "A radarcsillag engedélyezése törölve.",
       "not_starred": "Még nem találtuk a csillagodat. Csillagozza meg a tárolót, majd ellenőrizze újra.",
-      "recheckHint": "Látogassa meg https://github.com/cheaper-inference/OmniRoute,, majd futtassa az omniroute radar star --recheck.",
+      "recheckHint": "Látogassa meg https://github.com/cheaper-inference/KHUB,, majd futtassa az omniroute radar star --recheck.",
       "expired": "GitHub engedély lejárt. Futtassa újra a parancsot.",
       "denied": "GitHub engedélyt megtagadták.",
       "tryLater": "A radarcsillag-ellenőrzés átmenetileg nem érhető el. Próbálja újra később.",

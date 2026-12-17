@@ -14,7 +14,7 @@
     "jsonOpt": "JSON形式で出力",
     "yesOpt": "確認をスキップ",
     "positiveIntegerRequired": "制限は正の整数である必要があります。",
-    "starHint": "★ OmniRouteは無料です。役に立った場合は、スターを付けると他の人が見つけやすくなります: {url}"
+    "starHint": "★ KHUBは無料です。役に立った場合は、スターを付けると他の人が見つけやすくなります: {url}"
   },
   "setup": {
     "title": "KHUB セットアップ",
@@ -956,7 +956,7 @@
       "notRequired": "現在、レーダーにはGitHubスターは必要ありません。",
       "forgotten": "レーダースターの認証をクリアしました。",
       "not_starred": "あなたのスターはまだ見つかりませんでした。リポジトリにスターを付けて、再度確認します。",
-      "recheckHint": "https://github.com/cheaper-inference/OmniRoute,にアクセスしてから、オムニルート レーダー スター--recheckを実行します。",
+      "recheckHint": "https://github.com/cheaper-inference/KHUB,にアクセスしてから、オムニルート レーダー スター--recheckを実行します。",
       "expired": "GitHub認証の有効期限が切れました。コマンドを再度実行します。",
       "denied": "GitHub承認が拒否されました。",
       "tryLater": "レーダースターの検証は一時的に利用できなくなります。後でもう一度試してください。",

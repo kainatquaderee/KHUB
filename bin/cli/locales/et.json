@@ -14,7 +14,7 @@
     "jsonOpt": "Väljund JSON-formaadis",
     "yesOpt": "Jäta kinnitusküsimus vahele",
     "positiveIntegerRequired": "Limiit peab olema positiivne täisarv.",
-    "starHint": "★ OmniRoute on tasuta. Kui see aitas, aitab täht teistel seda leida: {url}"
+    "starHint": "★ KHUB on tasuta. Kui see aitas, aitab täht teistel seda leida: {url}"
   },
   "setup": {
     "title": "KHUB seadistus",
@@ -956,7 +956,7 @@
       "notRequired": "Radar ei vaja praegu GitHub tähte.",
       "forgotten": "Radari tähe luba kustutati.",
       "not_starred": "Me ei leidnud teie tähte veel. Tähistage hoidla tärniga ja kontrollige seejärel uuesti.",
-      "recheckHint": "Külastage saiti https://github.com/cheaper-inference/OmniRoute, ja seejärel käivitage omniroute radar star --recheck.",
+      "recheckHint": "Külastage saiti https://github.com/cheaper-inference/KHUB, ja seejärel käivitage omniroute radar star --recheck.",
       "expired": "GitHub luba aegus. Käivitage käsk uuesti.",
       "denied": "GitHub volitus lükati tagasi.",
       "tryLater": "Radari tähega kinnitamine pole ajutiselt saadaval. Proovige hiljem uuesti.",

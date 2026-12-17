@@ -14,7 +14,7 @@
     "jsonOpt": "I-output bilang JSON",
     "yesOpt": "Laktawan ang prompt sa pagkumpirma",
     "positiveIntegerRequired": "Ang limitasyon ay dapat na isang positibong integer.",
-    "starHint": "★ OmniRoute ay libre. Kung nakatulong ito, tinutulungan ng isang bituin ang iba na mahanap ito: {url}"
+    "starHint": "★ KHUB ay libre. Kung nakatulong ito, tinutulungan ng isang bituin ang iba na mahanap ito: {url}"
   },
   "setup": {
     "title": "Pag-setup ng KHUB",
@@ -956,7 +956,7 @@
       "notRequired": "Kasalukuyang hindi nangangailangan ng GitHub star ang radar.",
       "forgotten": "Na-clear ang awtorisasyon ng radar star.",
       "not_starred": "Hindi pa namin mahanap ang iyong bituin. Lagyan ng star ang repository, pagkatapos ay suriin muli.",
-      "recheckHint": "Bisitahin ang https://github.com/cheaper-inference/OmniRoute, pagkatapos ay patakbuhin ang omniroute radar star --recheck.",
+      "recheckHint": "Bisitahin ang https://github.com/cheaper-inference/KHUB, pagkatapos ay patakbuhin ang omniroute radar star --recheck.",
       "expired": "Nag-expire ang pahintulot GitHub. Patakbuhin muli ang utos.",
       "denied": "tinanggihan ang pahintulot GitHub.",
       "tryLater": "Pansamantalang hindi available ang radar star verification. Subukan ulit mamaya.",

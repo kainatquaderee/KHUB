@@ -1110,7 +1110,7 @@
       "loadError": "Não foi possível carregar os registos de utilização. Tente atualizar."
     },
     "localOnlyTitle": "Disponível apenas na máquina local",
-    "localOnlyDescription": "Esta funcionalidade está limitada ao computador onde OmniRoute está instalado. Abra o painel aí (localhost ou a sua rede local) para o utilizar.",
+    "localOnlyDescription": "Esta funcionalidade está limitada ao computador onde KHUB está instalado. Abra o painel aí (localhost ou a sua rede local) para o utilizar.",
     "announcementSeverityInfo": "Informações",
     "announcementSeverityWarning": "Aviso",
     "announcementSeverityCritical": "Crítico",
@@ -2123,7 +2123,7 @@
     "systemMetricsCpuCount": "{count} vCPUs • {platform}",
     "systemMetricsProcessCpu": "KHUB (processo)",
     "systemMetricsProcessMemory": "KHUB (RSS / Memória dinâmica)",
-    "npmRestartRequired": "OmniRoute está a ser executado v {running}. Reinicie OmniRoute para utilizar o pacote npm instalado (v {installed}).",
+    "npmRestartRequired": "KHUB está a ser executado v {running}. Reinicie KHUB para utilizar o pacote npm instalado (v {installed}).",
     "recentRequestsTokensWithCache": "Entrada/Cache/Saída",
     "recentRequestsCacheReadTokens": "Tokens de leitura de cache",
     "recentRequestsCacheHitRate": "% de cache",
@@ -3778,7 +3778,7 @@
     "manualConfigTitle": "Configuração manual do Grok Build",
     "codexDesktopRegister": "Adicionar ao Codex Desktop",
     "codexDesktopHint": "Configure OMNIROUTE_API_KEY no ambiente Codex Desktop. Adicionar o fornecedor mantém o seu fornecedor atual e o histórico de chat.",
-    "codexDesktopRegistered": "Reinicie Codex Desktop, escolha OmniRoute em Model Providers e seleccione um modelo. Mude para o fornecedor original do chat para o retomar.",
+    "codexDesktopRegistered": "Reinicie Codex Desktop, escolha KHUB em Model Providers e seleccione um modelo. Mude para o fornecedor original do chat para o retomar.",
     "codexContextWindow": "Janela de contexto",
     "codexContextWindowDefault": "Padrão do modelo",
     "codexContextWindowHint": "Uma janela personalizada atualiza o catálogo de modelos Codex para o modelo selecionado.",
@@ -4675,7 +4675,7 @@
     "decisionConnectionLabel": "Identificador de ligação (opcional)",
     "decisionTimeoutLabel": "Tempo limite (ms)",
     "decisionMinConfidenceLabel": "Confiança mínima",
-    "decisionComboModelHint": "A decisão é executada no processo OmniRoute utilizando um dos seus modelos de fornecedor (provider/model). Os nomes de grupos de encaminhamento não são aceites.",
+    "decisionComboModelHint": "A decisão é executada no processo KHUB utilizando um dos seus modelos de fornecedor (provider/model). Os nomes de grupos de encaminhamento não são aceites.",
     "decisionCredentialHint": "A chave é obtida a partir da ligação armazenada identificada por este ID, se esta ligação for permitida pela chave API, ou da variável de ambiente OMNIROUTE_DECISION_API_KEY. O grupo de encaminhamento não armazena nenhuma chave.",
     "decisionDescriptionsLabel": "Descrições do modelo",
     "decisionDescriptionsHint": "Diga ao mecanismo de decisão o que cada modelo faz bem. Deixe uma linha vazia para utilizar o texto de exemplo gerado apresentado no campo.",
@@ -7726,7 +7726,7 @@
     "agyImportLocalSourceEnv": "O ficheiro de token nomeado pela variável de ambiente AGY_TOKEN_FILE",
     "agyImportLocalSourceKeyring": "Linux Secret Service / porta-chaves (service=gemini, user=antigravity)",
     "agyImportLocalSourceCli": "Perfis locais de token CLI (~/.gemini/antigravity-cli/)",
-    "agyImportLocalNote": "Não é necessário fazer login no browser, pop-up ou cópia manual do código OAuth. O token permanece em OmniRoute mesmo que saia do CLI.",
+    "agyImportLocalNote": "Não é necessário fazer login no browser, pop-up ou cópia manual do código OAuth. O token permanece em KHUB mesmo que saia do CLI.",
     "agyImportLocalOverwrite": "Substitua/atualize a ligação existente se já tiver sido importada",
     "agyImportLocalSubmit": "Importar do Antigravity local",
     "agyImportLocalNotFound": "Nenhum login local Antigravity CLI detetado.",
@@ -7789,7 +7789,7 @@
     "chatgptPlanLinked": "Plano associado",
     "chatgptPlanNotAuthorized": "Plano não autorizado",
     "chatgptPlanBadgeHint": "Permissão de utilização do plano para este registo, não um nível Plus/Pro nem o limite restante.",
-    "chatgptLocalUsage": "Utilização registada pelo OmniRoute",
+    "chatgptLocalUsage": "Utilização registada pelo KHUB",
     "chatgptLocalUsageDescription": "Esta ligação · últimos 30 dias de calendário UTC, incluindo hoje. Baseado apenas no histórico local de pedidos retido.",
     "chatgptLocalUsageCaveat": "Não corresponde à utilização do ChatGPT em toda a sua conta nem ao limite restante. Os tokens podem incluir estimativas; o histórico eliminado ou agregado não é atribuído a esta ligação.",
     "chatgptUsageRequests": "Pedidos",
@@ -7810,7 +7810,7 @@
     "chatgptGotIt": "Entendido",
     "chatgptManageUsageTitle": "Consulte o seu plano e os limites de utilização desta aplicação nas definições do ChatGPT (abre num novo separador).",
     "vertexCredentialOptionalLabel": "Credencial Vertex (opcional)",
-    "vertexAdcCredentialHint": "Deixe em branco para utilizar as credenciais padrão da aplicação no servidor OmniRoute. Uma credencial fornecida tem precedência.",
+    "vertexAdcCredentialHint": "Deixe em branco para utilizar as credenciais padrão da aplicação no servidor KHUB. Uma credencial fornecida tem precedência.",
     "vertexProjectIdLabel": "Projeto de nuvem Google ID",
     "vertexProjectIdHint": "Para ADC, deixe em branco para utilizar o projeto configurado do servidor ou o projeto fornecido pelo Google Cloud.",
     "quotaRefreshCurrent": "Atualizar quota atual",
@@ -8405,7 +8405,7 @@
     "afterPromptPlaceholder": "Instruções inseridas após o prompt do agente/fornecedor...",
     "chars": "{count} caracteres",
     "thinkingBudgetTitle": "Pensando no orçamento",
-    "thinkingBudgetDesc": "Controla se o OmniRoute reescreve os parâmetros de pensamento/raciocínio do cliente antes que os pedidos sejam enviados. Isso é separado da compactação, cache de prompt e limites de token de chave de API.",
+    "thinkingBudgetDesc": "Controla se o KHUB reescreve os parâmetros de pensamento/raciocínio do cliente antes que os pedidos sejam enviados. Isso é separado da compactação, cache de prompt e limites de token de chave de API.",
     "thinkingBudgetIndependenceHint": "Os recursos de compactação, encaminhamento e limite de token continuam funcionando em todos os modos. Automático não significa \"pensamento de exibição automática\" — ele retira os campos de raciocínio do cliente.",
     "passthrough": "Passagem",
     "passthroughDesc": "Sem alterações – o cliente controla o orçamento pensado",
@@ -10043,8 +10043,8 @@
     },
     "proxyTraffic": {
       "persistenceIncomplete": "Não foi possível guardar parte do tráfego neste processo. Os totais persistidos estão incompletos; consulte os diagnósticos do servidor.",
-      "title": "Tráfego de dados úteis do OmniRoute",
-      "description": "Corpos de carregamento entregues para envio e bytes de transferência lidos pelo OmniRoute. Não é tráfego de rede na ligação nem faturação do fornecedor. O total inclui tráfego direto e não atribuído, identificados separadamente.",
+      "title": "Tráfego de dados úteis do KHUB",
+      "description": "Corpos de carregamento entregues para envio e bytes de transferência lidos pelo KHUB. Não é tráfego de rede na ligação nem faturação do fornecedor. O total inclui tráfego direto e não atribuído, identificados separadamente.",
       "coverageNote": "Totais acumulados desde o início da medição. Os carregamentos de tamanho desconhecido (fluxos, FormData, corpos de Request) são excluídos dos totais de bytes. As transferências não lidas ou inacabadas estão incompletas; os envios falhados não comprovam a entrega do carregamento. Os redirecionamentos/repetições internos do transporte e os transportes que contornam a medição não são medidos separadamente.",
       "refresh": "Atualizar",
       "overall": "Total (todas as rotas observadas)",
@@ -10082,7 +10082,7 @@
     "pricingUnpriced": "Sem preço",
     "pricingCompareEmpty": "Nenhum modelo é oferecido por mais de um destes fornecedores. Pesquise um modelo para ver ofertas individuais.",
     "routingAntigravityCreditsTitle": "Créditos de IA do Google One para a Antigravity",
-    "routingAntigravityCreditsDesc": "Escolha quando o OmniRoute pode utilizar créditos de IA do Google One para a Antigravity e a Antigravity CLI.",
+    "routingAntigravityCreditsDesc": "Escolha quando o KHUB pode utilizar créditos de IA do Google One para a Antigravity e a Antigravity CLI.",
     "routingAntigravityCreditsOffLabel": "Desativado (predefinição)",
     "routingAntigravityCreditsOffDesc": "Não utilizar créditos de IA do Google One.",
     "routingAntigravityCreditsRetryLabel": "Tentar novamente ao esgotar a quota (recomendado se utilizar créditos)",
@@ -10094,7 +10094,7 @@
     "routingAntigravityCreditsRecheck": "Verificar o modo de créditos ativo",
     "mediaStoreMaxMb": "Media store size cap (MiB)",
     "mediaStoreMaxMbHint": "Total size of stored generated media. The oldest files go first. The env MEDIA_STORE_MAX_MB wins when it is set. Default 2048.",
-    "headroomProxyRunningManaged": "Em execução (gerido por OmniRoute)",
+    "headroomProxyRunningManaged": "Em execução (gerido por KHUB)",
     "headroomProxyRunningExternal": "Em execução (gerido externamente)",
     "antigravityAutoPingTitle": "Ping automático de cota de antigravidade",
     "antigravityAutoPingDesc": "Envie um pequeno pedido do Gemini após a redefinição da quota da sessão. Active-o por ligação.",
@@ -10569,7 +10569,7 @@
   },
   "omniglyph": {
     "preview": "Pré-visualização",
-    "description": "Compactação de contexto como imagem. Renderiza o prompt do sistema, a documentação da ferramenta e o histórico denso como páginas PNG compactas para o caminho medido do Claude Fable 5. O pacote OmniGlyph publicado também expõe transformadores GPT 5.6 nativos, mas o OmniRoute mantém essas rotas fechadas até que a fidelidade do fornecedor e os recibos de leitura existam.",
+    "description": "Compactação de contexto como imagem. Renderiza o prompt do sistema, a documentação da ferramenta e o histórico denso como páginas PNG compactas para o caminho medido do Claude Fable 5. O pacote OmniGlyph publicado também expõe transformadores GPT 5.6 nativos, mas o KHUB mantém essas rotas fechadas até que a fidelidade do fornecedor e os recibos de leitura existam.",
     "economicsTitle": "A economia",
     "economics": {
       "fewerTokens": "menos tokens no bloco convertido",
@@ -10589,7 +10589,7 @@
       "model": {
         "label": "Modelo",
         "pass": "claude-fable-5 (medido); gpt-5.6 (PORÃO)",
-        "why": "Apenas o caminho medido do Fable 5 está ativado no OmniRoute. O GPT 5.6 é estruturalmente suportado pelo pacote, mas permanece bloqueado até o recebimento do fornecedor; famílias não verificadas, como Grok, permanecem apenas com mensagens de texto."
+        "why": "Apenas o caminho medido do Fable 5 está ativado no KHUB. O GPT 5.6 é estruturalmente suportado pelo pacote, mas permanece bloqueado até o recebimento do fornecedor; famílias não verificadas, como Grok, permanecem apenas com mensagens de texto."
       },
       "transport": {
         "label": "Transporte",
@@ -12785,7 +12785,7 @@
     "codexPatPlaceholder": "em-...",
     "codexPatTokenLabel": "token de acesso Codex",
     "tabPasteRefreshToken": "Atualizar token",
-    "antigravityRefreshTokenDescription": "Cole o seu token de atualização Google OAuth para Antigravity. OmniRoute valida e troca antes de guardar.",
+    "antigravityRefreshTokenDescription": "Cole o seu token de atualização Google OAuth para Antigravity. KHUB valida e troca antes de guardar.",
     "antigravityRefreshTokenPlaceholder": "1//..."
   },
   "cursorAuthModal": {
@@ -13909,7 +13909,7 @@
     "installedFromMarketplace": "Plugin {name} instalado!",
     "hooks": "Hooks",
     "privilegesWarningTitle": "Os plugins são executados com privilégios totais",
-    "privilegesWarningBody": "Um plugin é executado como um processo Node.js normal com o mesmo acesso que OmniRoute: pode ler ficheiros, executar programas e utilizar a rede, quaisquer que sejam as permissões declaradas no seu manifesto. Instale apenas plug-ins em que confie."
+    "privilegesWarningBody": "Um plugin é executado como um processo Node.js normal com o mesmo acesso que KHUB: pode ler ficheiros, executar programas e utilizar a rede, quaisquer que sejam as permissões declaradas no seu manifesto. Instale apenas plug-ins em que confie."
   },
   "quotaPlans": {
     "title": "Planos e Quotas",
@@ -15870,7 +15870,7 @@
       "methodLive": "{tokens} apenas para o catálogo ativo, com cada linha de modelo listada contada separadamente",
       "methodRetiredShare": "{share} do valor mais elevado provém de ofertas encerradas nos últimos 12 meses",
       "bannerTitle": "Mantenha esta página atualizada. Gratuito, assinado e de leitura apenas.",
-      "bannerBody": "OmniRoute Radar descarrega o catálogo de nível gratuito subscrito uma vez por dia. Nada sobre si, as suas chaves ou o seu tráfego é enviado.",
+      "bannerBody": "KHUB Radar descarrega o catálogo de nível gratuito subscrito uma vez por dia. Nada sobre si, as suas chaves ou o seu tráfego é enviado.",
       "bannerAccept": "Mantenha-o atualizado",
       "bannerDecline": "Agora não",
       "bannerFooter": "Pode desligar isto a qualquer momento nas definições do radar.",
@@ -15882,13 +15882,13 @@
       "sourceOldUnknown": "A data da última atualização é desconhecida. Mostrando a última cópia assinada.",
       "sourceReleaseNewer": "O catálogo desta versão é mais recente que a última atualização do Radar, pelo que é mostrado no seu lugar.",
       "refreshNow": "Atualizar agora",
-      "decideNote": "O routing, /v1/models e auto utilizam apenas o catálogo fornecido com esta versão. As atualizações do radar alteram o que esta página mostra, e não as rotas OmniRoute.",
+      "decideNote": "O routing, /v1/models e auto utilizam apenas o catálogo fornecido com esta versão. As atualizações do radar alteram o que esta página mostra, e não as rotas KHUB.",
       "promosTitle": "Promoções ativas (por tempo limitado)",
       "promosExtra": "+{tokens} este mês enquanto durarem ({count, plural, one {promoção #} other {promoções #}}). Limitado no tempo e não faz parte dos números oficiais.",
       "promosOnBig": "+{promo} em promoções ativas · {bigTotal} com promoções ativas",
       "promosOnReal": "+{promo} em promoções ativas · {realTotal} com promoções ativas",
       "promosNextExpiry": "O próximo termina {date}",
-      "rowNotRoutable": "Novo. Torna-se roteável após a próxima atualização OmniRoute.",
+      "rowNotRoutable": "Novo. Torna-se roteável após a próxima atualização KHUB.",
       "rowNotInRelease": "Mostrado do Radar. Esta versão ainda não o trata como gratuito."
     }
   },
@@ -17289,7 +17289,7 @@
     "complete": "Concluir o início de sessão",
     "expires": "Esta tentativa expira após 10 minutos.",
     "startOver": "Recomeçar",
-    "connectionError": "Não foi possível estabelecer ligação ao OmniRoute.",
+    "connectionError": "Não foi possível estabelecer ligação ao KHUB.",
     "startError": "Não foi possível iniciar o início de sessão.",
     "callbackError": "Cole o URL de retorno completo desta tentativa de início de sessão. Se o acesso tiver sido negado, recomece e autorize o acesso.",
     "completeError": "Não foi possível concluir o início de sessão.",
@@ -17297,10 +17297,10 @@
     "incomplete": "O início de sessão foi cancelado ou o retorno está incompleto. Recomece nas definições do ChatGPT.",
     "returnToTab": "O ChatGPT está ligado. Pode voltar ao separador original.",
     "failed": "O início de sessão falhou. Recomece a partir do seu painel.",
-    "unreachable": "Não foi possível contactar o OmniRoute. Recomece o início de sessão.",
+    "unreachable": "Não foi possível contactar o KHUB. Recomece o início de sessão.",
     "back": "Voltar ao ChatGPT",
-    "continueToDashboard": "Continuar para o OmniRoute",
-    "confirmDashboard": "Continue apenas se este for o seu painel do OmniRoute:",
+    "continueToDashboard": "Continuar para o KHUB",
+    "confirmDashboard": "Continue apenas se este for o seu painel do KHUB:",
     "invalidCallback": "Retorno do ChatGPT inválido. Recomece o início de sessão."
   },
   "accountPreferences": {
@@ -17526,7 +17526,7 @@
   },
   "starInvite": {
     "title": "Tudo aqui é gratuito. Sem acesso pago.",
-    "body": "Se OmniRoute lhe poupar tempo ou dinheiro, uma estrela no GitHub ajuda outras pessoas a encontrá-lo.",
+    "body": "Se KHUB lhe poupar tempo ou dinheiro, uma estrela no GitHub ajuda outras pessoas a encontrá-lo.",
     "button": "Gostou? Marque-nos no GitHub",
     "reportChange": "Encontrou um nível gratuito que mudou? Conte-nos",
     "dismiss": "Dispensar"

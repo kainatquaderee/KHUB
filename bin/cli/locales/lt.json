@@ -14,7 +14,7 @@
     "jsonOpt": "Išvesti JSON formatu",
     "yesOpt": "Praleisti patvirtinimo užklausą",
     "positiveIntegerRequired": "Riba turi būti teigiamas sveikasis skaičius.",
-    "starHint": "★ OmniRoute nemokama. Jei tai padėjo, žvaigždė padeda kitiems ją rasti: {url}"
+    "starHint": "★ KHUB nemokama. Jei tai padėjo, žvaigždė padeda kitiems ją rasti: {url}"
   },
   "setup": {
     "title": "KHUB sąranka",
@@ -956,7 +956,7 @@
       "notRequired": "Šiuo metu radarui GitHub žvaigždės nereikia.",
       "forgotten": "Radaro žvaigždės leidimas išvalytas.",
       "not_starred": "Kol kas nepavyko rasti jūsų žvaigždės. Pažymėkite saugyklą žvaigždute, tada patikrinkite dar kartą.",
-      "recheckHint": "Apsilankykite https://github.com/cheaper-inference/OmniRoute, tada paleiskite omniroute radar star --recheck.",
+      "recheckHint": "Apsilankykite https://github.com/cheaper-inference/KHUB, tada paleiskite omniroute radar star --recheck.",
       "expired": "GitHub įgaliojimas pasibaigė. Paleiskite komandą dar kartą.",
       "denied": "GitHub leidimas buvo atmestas.",
       "tryLater": "Radaro žvaigždės patvirtinimas laikinai nepasiekiamas. Vėliau bandykite dar kartą.",

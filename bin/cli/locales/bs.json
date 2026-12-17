@@ -14,7 +14,7 @@
     "jsonOpt": "Izlaz kao JSON",
     "yesOpt": "Preskoči potvrdu",
     "positiveIntegerRequired": "Limit mora biti pozitivan cijeli broj.",
-    "starHint": "★ OmniRoute je besplatan. Ako je pomoglo, zvijezda pomaže drugima da je pronađu: {url}"
+    "starHint": "★ KHUB je besplatan. Ako je pomoglo, zvijezda pomaže drugima da je pronađu: {url}"
   },
   "setup": {
     "title": "KHUB Setup",
@@ -956,7 +956,7 @@
       "notRequired": "Radar trenutno ne zahtijeva GitHub zvijezdu.",
       "forgotten": "Autorizacija radarske zvijezde je odobrena.",
       "not_starred": "Još nismo mogli pronaći tvoju zvijezdu. Stavite zvjezdicu spremištu, a zatim provjerite ponovo.",
-      "recheckHint": "Posjetite https://github.com/cheaper-inference/OmniRoute, a zatim pokrenite omniroute radar star --recheck.",
+      "recheckHint": "Posjetite https://github.com/cheaper-inference/KHUB, a zatim pokrenite omniroute radar star --recheck.",
       "expired": "GitHub ovlaštenje je isteklo. Pokrenite naredbu ponovo.",
       "denied": "GitHub ovlaštenje je odbijeno.",
       "tryLater": "Provjera radarske zvijezde je privremeno nedostupna. Pokušajte ponovo kasnije.",

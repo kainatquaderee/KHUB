@@ -38,7 +38,11 @@ const FAMILIES: Family[] = [
     id: "x-omniroute-* CORS header",
     pattern: "x-omniroute-[a-z-]+",
     anchors: ["src/server/cors/origins.ts"],
-    expected: ["x-omniroute-connection"],
+    expected: [
+      "x-omniroute-connection",
+      "x-omniroute-modality-bridge",
+      "x-omniroute-video-drilldown",
+    ],
   },
   {
     id: "sk_omniroute default key marker",
@@ -64,7 +68,12 @@ const FAMILIES: Family[] = [
       "src/lib/warmupScheduler/redisCircuitBreakerStore.ts",
       "src/lib/proxyLogger.ts",
     ],
-    expected: ["omniroute:proxy_logs", "omniroute:quota:", "omniroute:semcache:"],
+    expected: [
+      "omniroute:proxy_logs",
+      "omniroute:quota-ledger:",
+      "omniroute:quota:",
+      "omniroute:semcache:",
+    ],
   },
   {
     id: "~/.omniroute data directory",
@@ -110,11 +119,14 @@ describe("khub frozen wire contracts", () => {
     }
   });
 
-  it("keeps the MCP server id at the frozen source line", () => {
+  it("keeps the MCP server id frozen in the server declaration", () => {
     const lines = fs
       .readFileSync(path.join(ROOT, "open-sse/mcp-server/server.ts"), "utf8")
       .split("\n");
-    assert.equal(lines[251]?.trim(), 'name: "omniroute",');
+    assert.ok(
+      lines.some((line) => line.trim() === 'name: "omniroute",'),
+      'open-sse/mcp-server/server.ts must still declare name: "omniroute",'
+    );
   });
 
   it("keeps the legacy omniroute CLI bin contract", () => {
