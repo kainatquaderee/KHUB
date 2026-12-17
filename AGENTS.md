@@ -1,10 +1,17 @@
-# OmniRoute agent guide
+# KHUB agent guide
 
 > **Single source of truth.** This file holds ALL project rules, conventions, architecture notes
 > and Hard Rules for every AI assistant working this repository (Claude Code, Gemini, Codex,
 > Copilot, and any other agent). `CLAUDE.md` and `GEMINI.md` only add assistant-specific deltas
 > and point back here. When a rule needs to change, change it HERE — never re-fork it into an
 > assistant-specific file.
+>
+> **This repository is KHUB**, a private fork of
+> [`cheaper-inference/OmniRoute`](https://github.com/cheaper-inference/OmniRoute) rebased onto
+> upstream release **v3.8.55**. Every upstream rule below still binds. The fork deltas — branding,
+> the quota page's account-health bar, the providers page's free-model filter, the migration slot
+> rule and the desktop/AppImage build — are in [KHUB fork](#khub-fork); read it **before** touching
+> any of those surfaces.
 
 ## Quick Start
 
@@ -26,9 +33,92 @@ Running tests: see [Testing](#testing) below (run the most focused test for chan
 
 ## Project at a Glance
 
-**OmniRoute** — unified AI proxy/router. One endpoint, hundreds of LLM providers, auto-fallback. Monorepo: `src/` (Next.js 16 app), `open-sse/` (streaming engine workspace), `electron/` (desktop app), `bin/` (CLI entry point), `tests/`. Where each area lives and which doc covers it: [Repository map](#repository-map).
+**KHUB** — a private fork of OmniRoute: unified AI proxy/router. One endpoint, hundreds of LLM providers, auto-fallback. Monorepo: `src/` (Next.js 16 app), `open-sse/` (streaming engine workspace), `electron/` (desktop app), `bin/` (CLI entry point), `tests/`. Where each area lives and which doc covers it: [Repository map](#repository-map).
 
 Counts (providers, migrations, MCP tools and scopes, routing strategies, scoring factors, mode packs) are derived values: read them with `npm run facts` (one value: `npm run facts -- --key=providers`), never from prose. Feature PRs do not write them; `npm run release:refresh-derived` rewrites the docs at release.
+
+---
+
+## KHUB fork
+
+What the fork changes, and what it must never change. Two identifiers stay upstream's on purpose so
+existing installs and the upgrade path keep working: the Electron `appId`
+`online.omniroute.desktop` and the data directory `~/.omniroute/`. The product name is `KHUB`
+everywhere a user can see it, and the CLI ships three names for the same entry point
+(`package.json` → `bin`): `khub`, `omniroute`, `omniroute-reset-password`.
+
+**Branding is a generated artifact — never hand-edit a display string.** The translated catalogs
+(`src/i18n/messages/*.json`) and the CLI locales (`bin/cli/locales/*`) are rewritten from the
+curated allowlist by `node scripts/i18n/rebrand-display-catalogs.mjs --write`; `--check` is the gate
+and never writes — run it after touching any catalog. The allowlist
+(`scripts/i18n/rebrand-display-allowlist.json`) also lists the **forbidden tokens** that must never
+leak into a catalog: `X-KHUB`, `sk_khub`, `~/.khub`, `khub/`, `khub:`, `khub_`, `KHUB_` — the wire
+protocol and on-disk paths stay upstream's. Guard: `tests/unit/khub-generator-safety.test.ts`.
+
+Two fork-only features must survive every merge from upstream — the quota page's multi-account
+health bar, and the providers page's cumulative Free Tier + "free models only" filter. Both are
+described next, because a merge that silently drops them looks green.
+
+### Account health (quota page)
+
+Defined in exactly one place — reuse it, never re-implement it:
+`src/app/(dashboard)/dashboard/providers/[id]/components/connectionHealth.ts` → `isHealthyAccount()`
+and `countHealthyAccounts()`. Healthy = `Available`; `cooldown`, `needs attention` and `paused` are
+**not** healthy. The bar is `ProviderAccountHealthBar.tsx` + `providerHealthBar.ts` (under
+`dashboard/usage/components/ProviderLimits/`), rendered by `QuotaCardGrid.tsx` and
+`QuotaHealthOverview.tsx`. The eligibility gate is `quotaEligibility.ts` → `isQuotaPageConnection()`
+/ `multiAccountProviders()`: any provider holding **>1** oauth/apikey connection gets a card,
+because `healthy / total` is then the whole signal. Do **not** re-narrow it to a "supports a quota
+API" allowlist — that silently dropped every row of the 106-connection Token Harbor provider while
+quota-capable providers listed fine. Only providers that genuinely publish a quota API are polled;
+health-only rows must not be.
+
+### Free models (providers page)
+
+Canonical API — reuse it, never reimplement it: `src/shared/utils/freeModels.ts` → `isFreeModel()`,
+`isCatalogFreeModel()`, `providerHasFreeModels()`, `isFreeForProvider()`, `sortModelsFreeFirst()`,
+`selectModelsForImport()`. The driving data lives in **`open-sse/`**, not `src/`:
+`open-sse/config/freeModelCatalog.data.ts` (`FREE_MODEL_BUDGETS`, the shipped table) and
+`open-sse/config/freeModelCatalog.ts` (`grantsFreeAccess()`). **A `grep` scoped to `src/` alone will
+wrongly conclude a provider has no free models.**
+
+"Free" means two different things — never mix them:
+
+- **Provider-level capability** = `hasFree?: boolean` + a human-readable `freeNote` on the provider
+  constant (`src/shared/constants/providers/…`), consumed by `src/lib/providers/freeOnboarding.ts`.
+  The "Free Tier" _category_ (`?cat=free`) keys off this.
+- **Model-level free** = the `:free` **model-ID suffix** (a `:free` model does not debit balance).
+  The "free models only" toggle matches the suffix on `m.id`. `hasFree` is a provider capability
+  and is **not** a per-model marker; never use one for the other.
+
+URL state is `?cat=<category>` plus `?free=1`, and the two are **cumulative**:
+`shouldShowProviderSection()` (`providerPageUtils.ts`) must keep honoring an active category
+alongside free-only — do not regress it to "free-only replaces the category". Per-model matching
+lives in the same file → `getFilterableModelsForEntry()` (it calls `matchesSearch()` from
+`src/shared/utils/turkishText.ts`); a "free-model-only" condition belongs there.
+
+**Decision vs display.** Anything that _decides_ whether a model is free (filters, imports,
+`auto/*` routing, `GET /v1/models`) reads the **shipped catalog only** — never `getRadarCatalog()`
+/ `getRadarCache()`. Counting and displaying may use the Radar overlay. The split is documented at
+the top of `freeModels.ts`; preserve it.
+
+### Fork migrations and the frozen slot space
+
+Numbered migrations are frozen at `LEGACY_MIGRATION_MAX = 241`
+(`scripts/check/lib/migrationNaming.mjs`). A new fork migration uses the **14-digit UTC stamp** form
+(`YYYYMMDDHHMMSS_description.sql`, `npm run db:new-migration -- <description>`), never `NNN_` —
+old numbers above `241` are rejected. When a fork migration must move a merged upstream file, add a
+`RENAMED_MIGRATION_COMPATIBILITY` entry in `src/lib/db/migrationRunner/constants.ts`; without it an
+install that already ran the old name **skips the canonical migration forever**. Full rules (the
+accepted-rename case, the commutation check, the `237`–`241` requirement):
+`docs/ops/DATABASE_GUIDE.md` → "Converting an Open PR's `NNN` Migration". This fork's own slot
+re-home is guarded by `tests/unit/db/migration-khub-226-227-slot-rehome.test.ts`.
+
+### Agent delegation on this fork
+
+Pin the model explicitly on every `subagent` call (`omniroute/KUM-CODER` here). Omitting `model`
+does **not** inherit the session's model: it resolves to a different combo route that can reject the
+request with `400: The last message must have role=user`.
 
 ---
 
@@ -106,7 +196,7 @@ Read the nearest `AGENTS.md` and the linked deep-dive before making a non-trivia
 - Formatting is Prettier (`prettier.config.mjs`), applied to staged files by lint-staged — run it on changed files you did not commit yet
 - **Imports**: external → internal (`@/`, `@omniroute/open-sse`) → relative
 - **Naming**: files=camelCase/kebab, components=PascalCase, constants=UPPER_SNAKE
-- **`no-explicit-any`** is an **error** in `open-sse/` and `tests/` (since #6218): pre-existing violations are frozen in `config/quality/eslint-suppressions.json` and new ones must be fixed; `npm run lint` applies the suppressions and is what CI runs
+- **`no-explicit-any`** is an **error** in `open-sse/` and `tests/` (since #6218): pre-existing violations are frozen in `config/quality/eslint-suppressions.json` and new ones must be fixed; `npm run lint` applies the suppressions and is what CI runs — a bare `npx eslint` ignores that file, so the frozen violations reappear and look like your regression
 - **TypeScript** runs with `strict: false` — prefer explicit types anyway
 
 ### Database
@@ -264,60 +354,6 @@ operator first (usually the active `release/vX.Y.Z`). Non-negotiables:
 Full protocol with commands and incident history:
 [`docs/ops/WORKTREE_ISOLATION.md`](docs/ops/WORKTREE_ISOLATION.md).
 
-### Base-green check (PRs must not be born red)
-
-Before cutting a branch, merging the base into a PR branch, mass-retargeting PRs, or opening a
-PR, check the base tip's `🔴 Release branch not green: <branch>` issue (label `base-red`):
-`gh issue list --repo cheaper-inference/OmniRoute --state open --search "Release branch not green: <base> in:title"`.
-If red: never treat or "fix" the inherited failures in your branch (a base-red fix is its own
-freeze-gated `fix/release-vX.Y.Z-basereds` PR); a PR opened anyway carries
-`⚠️ base-red inherited: #<issue>` in its body. Full procedure: `docs/ops/WORKTREE_ISOLATION.md`.
-
-### Landing on a release branch: omni-queue
-
-`release/vX.Y.Z` branches are served by the project's merge queue (runbook:
-[`docs/ops/OMNI_QUEUE.md`](docs/ops/OMNI_QUEUE.md)). Read its `mode` in
-`config/merge-queue/config.json` on the default branch before landing anything:
-
-- **`shadow`** — the queue tests but lands nothing; merges are manual. Green checks on a PR head
-  prove the PR against the base they ran on, not against today's base, so before a manual merge
-  apply the `omni-queue` label at the PR's final head and wait for the queue's verdict on that
-  head (`npm run queue -- why <PR>`, `npm run queue -- history --base <branch>`): `would-land` →
-  merge; `culprit-found` / `would-dequeue` → do not merge, fix first. A merge train whose full CI
-  is green on the current base tip, or a head that already contains the base tip, needs no
-  separate verdict.
-- **`live`** — the `omni-queue` label is the landing. Never run a merge command or push against
-  the branch: its ruleset refuses both.
-
-Apply the label only to a PR the owner authorized you to land; a PR that touches a protected path
-also needs `protected-approved`, which is the owner's decision per PR. Never push to
-`omni-queue-state` or `omni-queue/**`.
-
-Only the `derived-refresh-autoland` workflow may apply the `omni-queue` label automatically.
-It labels only the `chore/derived-refresh` robot PR when `DERIVED_REFRESH_AUTOLAND` is `true`.
-Every changed path must be unprotected. Each file must be a derived output, or one of the English documents whose counts the derived refresh rewrites (`README.md` and the others listed in `scripts/release/derived-refresh-digit-docs.mjs`) with only digits changed outside link and image targets (except same-document anchors), inline code and fenced code blocks, version numbers, and mixed alphanumeric tokens of at least 16 characters.
-The hand-drawn images listed in the same file (`public/images/tier-flow-dark.svg` and `public/images/tier-flow-light.svg`) are accepted with only digits changed inside text nodes and `aria-label` values.
-In `docs/reference/FREE_TIERS.md`, the per-provider table is also accepted when it is exactly the table generated from the `code.freeTierProviderRows` of the pull request's own `docs/reference/derived-facts.json`, every cell is one the generator can print, and the rest of the file changes only digits.
-Any open `release-freeze` issue blocks labeling. An open `base-red` issue blocks its target base.
-`Gate / CI` and `Gate / Quality` must pass on the current head.
-Every other label application requires the owner's approval for that PR.
-No other session, script or loop may apply the label on its own.
-
-### Sync-back landings are merge commits, never squash
-
-A `main → release/vX+1` sync-back lands through a pull request merged with a merge commit
-(`scripts/release/sync-next-cycle.mjs` opens it; the default branch refuses a direct push), never
-squashed — a squash drops `main` from the release ancestry and the next sync-back re-conflicts on
-every file (551 on v3.8.50 → v3.8.51). After landing,
-`git merge-base --is-ancestor origin/main origin/release/vX+1` must be true.
-Steps + baseline-freeze check: `docs/ops/WORKTREE_ISOLATION.md` → "Sync-back landings".
-
----
-
-## Upstream contributions
-
-This checkout is the canonical `cheaper-inference/OmniRoute` repository (formerly `diegosouzapw/OmniRoute`; the old name redirects). The `upstream` remote is `decolua/9router`, the project OmniRoute ports from: read it only to port 9router work, and never branch from it. Branch from the active `origin/release/vX.Y.Z` confirmed with the operator (Hard Rule #19), target that same release branch in the PR, stage only the intended files, run the focused checks, use a Conventional Commit message (for example, `docs: slim AGENTS.md`), and keep fork-only deployment and personal automation changes out of the PR.
-
 ---
 
 ## Environment
@@ -326,6 +362,33 @@ This checkout is the canonical `cheaper-inference/OmniRoute` repository (formerl
 - **Bun (build/dev script runner + compatibility smoke only)**: pinned as an **exact devDependency** and provisioned by the existing `npm ci` through the lockfile's `@oven/bun-*` platform binaries — no `setup-bun`/ad-hoc install. It runs **only** the `package.json` scripts that already invoke `bun` (gate/generator scripts, started faster than with `node --import tsx`, plus the `test:bun:db` smoke suite). **Do NOT widen Bun to `npm install`, the build (`build:cli*`), `check:pack-artifact`, the supported published runtime, or the main test runners** — those stay on Node. Any new Bun-invoking script must be validated byte-identical against its `node --import tsx` output first. Bun failing (`bun: not found`, or the skipped-`postinstall` placeholder binary): `docs/ops/BUILD_WARNINGS.md` → "Bun script-runner failures".
 - **Default port** 20128 (API and dashboard on the same port) · **Data directory** `DATA_DIR`, default `~/.omniroute/` · TypeScript options and path aliases (`@/*`, `@omniroute/open-sse`): `tsconfig.json` · other env vars: `.env.example`
 - **Setup**: `cp .env.example .env`, then generate `JWT_SECRET` (`openssl rand -base64 48`) and `API_KEY_SECRET` (`openssl rand -hex 32`)
+
+### Desktop build (Electron → AppImage)
+
+```bash
+OMNIROUTE_USE_TURBOPACK=0 TMPDIR="$(pwd)/temp/tmp" npm run build   # the .build/ payload the app embeds
+(cd electron && npm ci && npm run build:linux)                     # electron-builder; npm ci is first-run only
+```
+
+- **`OMNIROUTE_USE_TURBOPACK=0` is mandatory for this fork.** Turbopack OOMs on this build and
+  yields a payload the packaged app will not run; `scripts/build/build-next-isolated.mjs` also
+  falls back to webpack on a low-RAM host, but pin it explicitly.
+- **`TMPDIR` must live inside the worktree** (`temp/tmp`) — the default temp directory is too small
+  and the build overflows it.
+- **`electron/` has its own `package.json` + lockfile and `electron-builder` is its devDependency
+  there** — run `npm ci` _inside_ `electron/` before the first `build:linux`; the root install does
+  not provide it.
+- Outputs land in `electron/dist-electron/`: `KHUB-<version>.AppImage`, its arm64 variant, the
+  `.deb` packages, and `linux-unpacked/`. To prove a feature actually shipped, probe
+  `electron/dist-electron/linux-unpacked/resources/app/` — its client build is under **`.build/next`**,
+  not `.next`.
+- Run the built AppImage with `env -u BASH_ENV`, and smoke-test the packaged server directly with
+  `node server.js` from `linux-unpacked/resources/app/` (set `PORT` and a scratch `DATA_DIR`, then
+  hit `/api/health` and `/login`).
+- `electron/package.json` → `build.productName` = `KHUB`, `build.appId` = `online.omniroute.desktop`
+  — leave `appId` alone, it is the upgrade path. The version drives the AppImage and `.deb` names.
+- Never overwrite an existing `~/Desktop/KHUB-*.AppImage`: copy with a collision check and record
+  the `sha256`.
 
 ---
 
