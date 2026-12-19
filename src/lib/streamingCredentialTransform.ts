@@ -4,6 +4,7 @@ import {
   omitEmittedOpaqueReasoningFromFlush,
   type FieldCategory,
 } from "./sseTextTransform";
+import { isOpaqueMetadataSubtree } from "./sseMetadataSubtree";
 import { resolveStreamIndices } from "./streamIndices";
 import {
   bufferField,
@@ -408,9 +409,17 @@ function flushResponsesFormat(
 
 function flushGeminiFormat(
   store: ChoiceBufferStore,
-  lastJson: Record<string, unknown>
+  lastJson: Record<string, unknown>,
+  lastContentJson?: unknown
 ): Record<string, unknown> {
-  const finalJson = JSON.parse(JSON.stringify(lastJson)) as {
+  // A trailing usage-only chunk (`candidates: []`, `usageMetadata`) has no candidate to
+  // carry the held-back tail; clone the last content chunk so the tail is not lost.
+  const candidates = lastJson.candidates;
+  const templateJson =
+    Array.isArray(candidates) && candidates.length > 0
+      ? lastJson
+      : (lastContentJson as Record<string, unknown> | null) || lastJson;
+  const finalJson = JSON.parse(JSON.stringify(templateJson)) as {
     candidates: Array<{ index?: unknown; content?: { parts?: unknown[] } }>;
   };
   for (const cand of finalJson.candidates) {
@@ -444,6 +453,7 @@ function flushGenericFormat(
 
 function clearStringFields(obj: unknown, parentKey = ""): void {
   if (!obj || typeof obj !== "object") return;
+  if (isOpaqueMetadataSubtree(parentKey)) return;
   const record = obj as Record<string, unknown>;
   const isArray = Array.isArray(obj);
   for (const key of Object.keys(record)) {
@@ -463,6 +473,7 @@ function populateRemainingBuffers(
   parentKey = ""
 ): void {
   if (!obj || typeof obj !== "object") return;
+  if (isOpaqueMetadataSubtree(parentKey)) return;
   const record = obj as Record<string, unknown>;
   const { choiceIdx, toolIdx } = resolveStreamIndices(
     record,
@@ -619,7 +630,7 @@ export function flushRemainingByShape(
     return flushClaudeFormat(store, last);
   if (Array.isArray(last.choices)) return flushOpenAiTextBuffers(store, last);
   if (lastType.startsWith("response.")) return flushResponsesFormat(store, last, lastType);
-  if (Array.isArray(last.candidates)) return flushGeminiFormat(store, last);
+  if (Array.isArray(last.candidates)) return flushGeminiFormat(store, last, lastContentJson);
   return flushGenericFormat(store, (lastContentJson || lastJson) as Record<string, unknown>);
 }
 

@@ -5,6 +5,7 @@ import {
   classifyField,
   omitEmittedOpaqueReasoningFromFlush,
 } from "./sseTextTransform";
+import { isOpaqueMetadataSubtree } from "./sseMetadataSubtree";
 import { sanitizePII, getPiiResponseMode } from "./piiSanitizer";
 import {
   bufferField,
@@ -233,7 +234,10 @@ export function createPiiSseTransform(options?: PiiTransformOptions): TransformS
 
     // 4. Gemini format
     if (Array.isArray(lastJson.candidates)) {
-      const finalJson = JSON.parse(JSON.stringify(lastJson));
+      // A trailing usage-only chunk (`candidates: []`, `usageMetadata`) has no candidate
+      // to carry the held-back tail; clone the last content chunk so the tail is not lost.
+      const templateJson = lastJson.candidates.length > 0 ? lastJson : lastContentJson || lastJson;
+      const finalJson = JSON.parse(JSON.stringify(templateJson));
       for (const cand of finalJson.candidates) {
         const idx = typeof cand.index === "number" ? cand.index : 0;
         const buffers = getBuffers(`${idx}_0`);
@@ -257,6 +261,7 @@ export function createPiiSseTransform(options?: PiiTransformOptions): TransformS
     // be cleared to "" or refilled with buffered answer text here either. See #13488.
     const clearDeltas = (obj: any, parentKey = "") => {
       if (!obj || typeof obj !== "object") return;
+      if (isOpaqueMetadataSubtree(parentKey)) return;
       const isArray = Array.isArray(obj);
       for (const key of Object.keys(obj)) {
         if (typeof obj[key] === "string") {
@@ -278,6 +283,7 @@ export function createPiiSseTransform(options?: PiiTransformOptions): TransformS
       parentKey = ""
     ) => {
       if (!obj || typeof obj !== "object") return;
+      if (isOpaqueMetadataSubtree(parentKey)) return;
 
       const { choiceIdx, toolIdx } = resolveStreamIndices(
         obj,

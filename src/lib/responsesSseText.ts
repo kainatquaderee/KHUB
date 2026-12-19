@@ -1,4 +1,5 @@
 import type { FieldCategory } from "./sseTextTransform";
+import { isOpaqueMetadataSubtree } from "./sseMetadataSubtree";
 
 type JsonObject = Record<string, unknown>;
 type Processor = (
@@ -254,7 +255,13 @@ class ResponsesLaneRouter {
     if (!classify || !value || typeof value !== "object") return;
     const obj = value as JsonObject;
     for (const key of Object.keys(obj)) {
-      if (RESPONSES_OPAQUE_KEYS.has(key) || this.isPayload(obj, key)) continue;
+      if (
+        RESPONSES_OPAQUE_KEYS.has(key) ||
+        isOpaqueMetadataSubtree(key) ||
+        this.isPayload(obj, key)
+      ) {
+        continue;
+      }
       const field = obj[key];
       if (typeof field !== "string") this.redactMetadata(field);
       else if (classify(key) !== null) {

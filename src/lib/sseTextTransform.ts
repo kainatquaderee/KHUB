@@ -1,6 +1,7 @@
 import { transformStreamWithCancel } from "../../open-sse/utils/cancelableTransformStream.ts";
 import { resolveStreamIndices } from "./streamIndices";
 import { createResponsesSseText } from "./responsesSseText";
+import { isOpaqueMetadataSubtree } from "./sseMetadataSubtree";
 export type FieldCategory = "content" | "reasoning" | "toolArgs" | "partialJson";
 
 // Keys that always map to a fixed category, regardless of where they appear in the chunk.
@@ -124,7 +125,7 @@ function redactClaudeFrameStrings(
 ): void {
   if (!obj || typeof obj !== "object" || obj.type === "redacted_thinking") return;
   for (const key of Object.keys(obj)) {
-    if (CLAUDE_OPAQUE_KEYS.has(key)) continue;
+    if (CLAUDE_OPAQUE_KEYS.has(key) || isOpaqueMetadataSubtree(key)) continue;
     if (streamed.some((path) => path.holder === obj && path.field === key)) continue;
     if (typeof obj[key] !== "string") redactClaudeFrameStrings(obj[key], streamed, redact);
     else if (classifyField(key) !== null) obj[key] = redact(obj[key]);
@@ -161,7 +162,7 @@ export function classifyField(key: string, parentKey = ""): FieldCategory | null
   if (key === "data" && parentKey === "reasoning_details") {
     return null; // Opaque encrypted reasoning payload — pass through untouched.
   }
-  if (METADATA_KEYS.has(key)) {
+  if (METADATA_KEYS.has(key) || isOpaqueMetadataSubtree(key)) {
     return null;
   }
   return "content";
@@ -370,6 +371,7 @@ export function createSseTextTransform(
             parentKey = ""
           ) => {
             if (!obj || typeof obj !== "object") return;
+            if (isOpaqueMetadataSubtree(parentKey)) return;
             if (isOpaqueReasoningDetail(obj, parentKey)) return;
 
             const { choiceIdx, toolIdx } = resolveStreamIndices(
